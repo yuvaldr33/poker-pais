@@ -128,6 +128,11 @@ def main():
         if not os.path.exists(os.path.join(SRC, f)):
             continue
         open(os.path.join(OUT, f), "w", encoding="utf-8").write(open(os.path.join(SRC, f), encoding="utf-8").read())
+    upd = os.path.join(SRC, "upd")
+    if os.path.isdir(upd):
+        os.makedirs(os.path.join(OUT, "upd"), exist_ok=True)
+        for f in os.listdir(upd):
+            open(os.path.join(OUT, "upd", f), "wb").write(open(os.path.join(upd, f), "rb").read())
     print(f"צ'אנס אסטרטגי: הגרלה אחרונה {rows[0]['n']} ({rows[0]['date']} {rows[0]['time']}), {len(rows)} הגרלות")
 
 
