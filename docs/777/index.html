@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796564867';
+let BASE=[];const BUILD='1796564993';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -106,7 +106,7 @@ const BASEL=7*17/70;
 
 /* ---------- ניווט ---------- */
 const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['chk','✅','בדיקת הגרלות'],['w15','🔥','חום 10–15'],['data','➕','נתונים']];
-let tab='home',sub={stat:'hot',pred:'now',data:'grid'};
+let tab='home',sub={stat:'hot',pred:'now',data:'grid',w15:'top'};
 let picked=new Set();let histN=60;
 function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
 function go(t){tab=t;render();window.scrollTo(0,0)}
@@ -163,13 +163,17 @@ function vChk(){
     h+=`<div class="card" style="padding:10px"><div onclick="chkSel=${open?-1:k};render()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center"><b>${fmtDate(r[0])} · ${SLOT[r[1]]}</b><span>${open?'▲':'▼'}</span></div>${open?chkDetail(AR,ix):''}</div>`}
   return h}
 function vW15(){
-  const AR=allDraws(),D=AR.map(r=>r[2]),g=guesses3(D,true)[6],fw=Array(71).fill(0);
+  const AR=allDraws(),D=AR.map(r=>r[2]),fw=Array(71).fill(0);
   for(let w=10;w<=15;w++)D.slice(-w).forEach(d=>d.forEach(x=>fw[x]+=1/6));
-  const ns=[...Array(70)].map((_,i)=>i+1),hot=ns.slice().sort((a,b)=>fw[b]-fw[a]||a-b).slice(0,10);
+  const ns=[...Array(70)].map((_,i)=>i+1),srt=a=>a.slice().sort((x,y)=>fw[y]-fw[x]||x-y);
+  const hot=srt(ns),hotN=srt(ns.filter(n=>!MY.includes(n))),mine=srt(MY);
+  const top=[...hotN.slice(0,4),...mine.slice(0,3)].sort((a,b)=>a-b),sec=[...hotN.slice(4,8),...mine.slice(3,6)].slice(0,7).sort((a,b)=>a-b);
+  const second=sub.w15==='second',g=second?sec:top;
   const row=n=>`<div class="row"><div class="lab" style="min-width:22px"></div>${ball(n)}<div class="bar" style="width:${Math.max(6,fw[n]/Math.max(...fw)*80).toFixed(0)}%"></div><b style="margin-inline-start:6px">${fw[n].toFixed(1)}</b></div>`;
-  return `<div class="card"><h2>🔥 ניחוש 7 · חום 10–15 הגרלות</h2>${balls(g[1],'big')}<div class="note">4 המספרים החמים ביותר בחלון + 3 החזקים ביותר מהמספרים שלך בחלון.</div></div>
-  <div class="card"><h2>10 החמים ביותר (ממוצע פעמים ב-10 עד 15 ההגרלות האחרונות)</h2>${hot.map(row).join('')}</div>
-  <div class="card"><h2>המספרים שלך</h2>${MY.slice().sort((a,b)=>fw[b]-fw[a]).map(row).join('')}</div>
+  return chips('w15',[['top','🥇 הניחוש הראשון (טופ)'],['second','🥈 הניחוש השני (second top)']])+
+  `<div class="card"><h2>${second?'🥈 Second top · חום 10–15 הגרלות':'🥇 טופ · חום 10–15 הגרלות'}</h2>${balls(g,'big')}<div class="note">${second?'4 המספרים החמים במקומות 5–8 בחלון + 3 המספרים שלך במקומות 4–6 בחלון.':'4 המספרים החמים ביותר בחלון + 3 החזקים ביותר מהמספרים שלך בחלון.'}</div></div>
+  <div class="card"><h2>10 החמים ביותר (ממוצע פעמים ב-10 עד 15 ההגרלות האחרונות)</h2>${hot.slice(0,10).map(row).join('')}</div>
+  <div class="card"><h2>המספרים שלך</h2>${mine.map(row).join('')}</div>
   <div class="note">הממוצע לכל מספר באקראי: כ-3.0 פעמים בחלון של 12.5 הגרלות. מה שיצא בעבר לא מנבא את ההגרלה הבאה.</div>`}
 function vHist(){
   const AR=allDraws(),G=pick5(guesses3(AR.map(r=>r[2]),true)).map(x=>x[1]),R=AR.slice().reverse();
