@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796544738';
+let BASE=[];const BUILD='1796544804';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -124,12 +124,19 @@ function tick(){const el=document.getElementById('tm');if(!el)return;const t=nex
 setInterval(tick,1000);
 
 /* ---------- מסכים ---------- */
+function guesses3(D){const sc=scores(D,W),used=new Set(),out=[];
+  const pick=(arr,name)=>{const g=[];for(const n of arr){if(g.length<7&&!used.has(n)){g.push(n);used.add(n)}}out.push([name,g.sort((a,b)=>a-b)])};
+  pick(sc.map(o=>o.n),'1 · המודל (ציון משולב)');
+  const f=freq(D,40);pick([...Array(70)].map((_,i)=>i+1).sort((x,y)=>f[y]-f[x]||x-y),'2 · חמים (הכי הרבה לאחרונה)');
+  pick(sc.slice().sort((a,b)=>b.gap-a.gap).map(o=>o.n),'3 · מאחרים (הכי הרבה זמן לא יצאו)');
+  return out}
+const g3html=D=>guesses3(D).map(([t,g])=>`<div class="sub" style="margin:8px 0 4px;text-align:right"><b>ניחוש ${t}</b></div>${balls(g,'big')}`).join('');
 function vHome(){
   const R=allDraws(),D=R.map(r=>r[2]),L=R[R.length-1],nt=nextDraw();
   const pr=top7(D,W),bt=backtest(D,W,D.length-60,D.length);
   return `<div class="card"><h2>⏱ ההגרלה הבאה</h2><div class="timer" id="tm">--:--:--</div>
   <div class="sub">${fmtDate(nt.getFullYear()+'-'+(nt.getMonth()+1)+'-'+nt.getDate())} · ${String(nt.getHours()).padStart(2,'0')}:${String(nt.getMinutes()).padStart(2,'0')}</div></div>
-  <div class="card"><h2>🎯 הניחוש להגרלה הבאה (7 מספרים)</h2>${balls(pr,'big')}
+  <div class="card"><h2>🎯 3 ניחושים להגרלה הבאה (7 מספרים כל אחד)</h2>${g3html(D)}
   <div class="note">ממוצע פגיעות בבדיקה אחורה (${bt.length} הגרלות): <b>${avg(bt).toFixed(2)}</b> · אקראי טהור: <b>${BASEL.toFixed(2)}</b></div></div>
   <div class="card"><h2>🏁 ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>
   <div class="card"><div class="kv"><span>הגרלות במערכת</span><b class="big-n">${R.length}</b></div></div>`;
@@ -171,7 +178,7 @@ function vPred(){
   h+=chips('pred',[['now','🎯 ניחוש'],['bt','🧪 בדיקה אחורה'],['w','⚙️ משקולות']]);
   if(sub.pred==='now'){
     const sc=scores(D,W),pr=sc.slice(0,7).map(o=>o.n).sort((a,b)=>a-b),mx=sc[0].s,mn=sc[sc.length-1].s;
-    h+=`<div class="card"><h2>הניחוש להגרלה הבאה</h2>${balls(pr,'big')}</div>
+    h+=`<div class="card"><h2>3 ניחושים להגרלה הבאה</h2>${g3html(D)}</div>
     <div class="card"><h2>דירוג 15 המובילים</h2>${sc.slice(0,15).map((o,i)=>`<div class="row"><div class="lab" style="min-width:22px">${i+1}</div>${ball(o.n)}<div class="bar" style="width:${(10+80*(o.s-mn)/(mx-mn)).toFixed(0)}%"></div></div>`).join('')}</div>
     <div class="note">הציון משלב: תדירות ב-40 ההגרלות האחרונות, תדירות כללית, עיכוב, וחזרה מההגרלה הקודמת — לפי המשקולות שבטאב ⚙️.</div>`;
   }
