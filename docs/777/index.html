@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796545611';
+let BASE=[];const BUILD='1796548409';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -144,9 +144,12 @@ function vHome(){
   <div class="card"><h2>🏁 ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>
   <div class="card"><div class="kv"><span>הגרלות במערכת</span><b class="big-n">${R.length}</b></div></div>`;
 }
+const RC=['#f5b800','#b8bcc4','#cd7f32','#111'],RN=['זהב','כסף','ברונזה','שחור'];
+function ringBalls(a,G){return `<div class="balls">${a.map(n=>{const k=G.map((g,i)=>g.includes(n)?i:-1).filter(i=>i>=0);const sh=k.map((i,j)=>`0 0 0 ${3*(j+1)}px ${RC[i]}`).join(',');return `<div class="b ${n%2?'od':'ev'}" style="${k.length?`box-shadow:${sh};margin:${3*k.length}px`:''}">${n}</div>`}).join('')}</div>`}
 function vHist(){
-  const R=allDraws().slice().reverse();
-  return R.slice(0,histN).map(r=>`<div class="card"><div class="sub" style="margin-bottom:8px;text-align:right"><b>${fmtDate(r[0])}</b> · ${SLOT[r[1]]}</div>${balls(r[2].slice().sort((a,b)=>a-b))}</div>`).join('')+`<div class="sub">מוצגות ${Math.min(histN,R.length)} מתוך ${R.length}</div>`+(histN<R.length?`<button class="btn alt" style="margin-top:8px" onclick="histN+=100;render()">הצג עוד 100</button>`:'');
+  const AR=allDraws(),G=guesses3(AR.map(r=>r[2])).slice(0,4).map(x=>x[1]),R=AR.slice().reverse();
+  const leg=`<div class="card"><div class="sub" style="text-align:right">סימון ב-5 ההגרלות האחרונות לפי הניחושים להגרלה הבאה: ${RN.map((n,i)=>`<b style="color:${RC[i]==='#b8bcc4'?'#888':RC[i]}">● ניחוש ${i+1} (${n})</b>`).join(' · ')}. מספר שמופיע בכמה ניחושים מוקף בכמה עיגולים.</div></div>`;
+  return leg+R.slice(0,histN).map((r,ix)=>`<div class="card"><div class="sub" style="margin-bottom:8px;text-align:right"><b>${fmtDate(r[0])}</b> · ${SLOT[r[1]]}</div>${ix<5?ringBalls(r[2].slice().sort((a,b)=>a-b),G):balls(r[2].slice().sort((a,b)=>a-b))}</div>`).join('')+`<div class="sub">מוצגות ${Math.min(histN,R.length)} מתוך ${R.length}</div>`+(histN<R.length?`<button class="btn alt" style="margin-top:8px" onclick="histN+=100;render()">הצג עוד 100</button>`:'');
 }
 function freq(D,last){const f=Array(71).fill(0);D.slice(-last).forEach(d=>d.forEach(x=>f[x]++));return f}
 function vStat(){
