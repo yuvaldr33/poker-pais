@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796544804';
+let BASE=[];const BUILD='1796545120';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -124,12 +124,13 @@ function tick(){const el=document.getElementById('tm');if(!el)return;const t=nex
 setInterval(tick,1000);
 
 /* ---------- מסכים ---------- */
-function guesses3(D){const sc=scores(D,W),used=new Set(),out=[];
-  const pick=(arr,name)=>{const g=[];for(const n of arr){if(g.length<7&&!used.has(n)){g.push(n);used.add(n)}}out.push([name,g.sort((a,b)=>a-b)])};
-  pick(sc.map(o=>o.n),'1 · המודל (ציון משולב)');
-  const f=freq(D,40);pick([...Array(70)].map((_,i)=>i+1).sort((x,y)=>f[y]-f[x]||x-y),'2 · חמים (הכי הרבה לאחרונה)');
-  pick(sc.slice().sort((a,b)=>b.gap-a.gap).map(o=>o.n),'3 · מאחרים (הכי הרבה זמן לא יצאו)');
-  return out}
+function guesses3(D){const sc=scores(D,W),f=freq(D,40);
+  const z=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length,sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1;return a.map(v=>(v-m)/sd)};
+  const ns=[...Array(70)].map((_,i)=>i+1),sm={};sc.forEach(o=>sm[o.n]=o.s);
+  const zf=z(ns.map(n=>f[n])),zs=z(ns.map(n=>sm[n])),top=a=>a.slice(0,7).sort((x,y)=>x-y);
+  const hot=ns.slice().sort((x,y)=>f[y]-f[x]||x-y);
+  const comb=ns.map((n,i)=>[n,zf[i]+zs[i]]).sort((x,y)=>y[1]-x[1]||x[0]-y[0]).map(o=>o[0]);
+  return [['1 · המודל (ציון משולב)',top(sc.map(o=>o.n))],['2 · חמים (הכי הרבה ב-40 האחרונות)',top(hot)],['3 · חמים + מודל (שילוב של 1 ו-2)',top(comb)]]}
 const g3html=D=>guesses3(D).map(([t,g])=>`<div class="sub" style="margin:8px 0 4px;text-align:right"><b>ניחוש ${t}</b></div>${balls(g,'big')}`).join('');
 function vHome(){
   const R=allDraws(),D=R.map(r=>r[2]),L=R[R.length-1],nt=nextDraw();
