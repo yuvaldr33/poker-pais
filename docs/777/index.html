@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796544229';
+let BASE=[];const BUILD='1796544738';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -149,8 +149,8 @@ function vStat(){
     <div class="note">מצופה: כל מספר עולה ב-24.3% מההגרלות, כלומר ~9.7 פעמים מתוך 40.</div>`;
   }
   if(sub.stat==='freq'){
-    const f=freq(D,D.length),mx=Math.max(...f.slice(1));
-    h+=`<div class="card"><h2>תדירות כל המספרים (${D.length} הגרלות)</h2><div class="grid">${[...Array(70)].map((_,i)=>{const n=i+1,o=f[n]/mx;return `<div class="cell" style="background:rgba(230,0,126,${(.08+o*.6).toFixed(2)});color:${o>.7?'#fff':'#3a0a26'}"><b>${n}</b>${f[n]}</div>`}).join('')}</div></div>`;
+    const f=freq(D,D.length),top=[...Array(70)].map((_,i)=>i+1).sort((x,y)=>f[y]-f[x]||x-y).slice(0,10);
+    h+=`<div class="card"><h2>תדירות כל המספרים (${D.length} הגרלות)</h2><div class="note">⭐ = 10 המספרים שיצאו הכי הרבה</div><div class="grid">${[...Array(70)].map((_,i)=>{const n=i+1,t=top.includes(n),bg=n%2?'linear-gradient(#8be3a0,#1fa653)':'linear-gradient(#fff2a8,#ffd400)';return `<div class="cell" style="background:${bg};color:#222;${t?'outline:3px solid #e6007e;font-weight:900;':'opacity:.55;'}"><b>${t?'⭐':''}${n}</b>${f[n]}</div>`}).join('')}</div></div>`;
   }
   if(sub.stat==='gap'){
     const sc=scores(D,W).slice().sort((a,b)=>b.gap-a.gap).slice(0,12);
