@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796564844';
+let BASE=[];const BUILD='1796564867';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -105,7 +105,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y.hits,0)/a.length:0;
 const BASEL=7*17/70;
 
 /* ---------- ניווט ---------- */
-const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['chk','✅','בדיקת הגרלות'],['data','➕','נתונים']];
+const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['chk','✅','בדיקת הגרלות'],['w15','🔥','חום 10–15'],['data','➕','נתונים']];
 let tab='home',sub={stat:'hot',pred:'now',data:'grid'};
 let picked=new Set();let histN=60;
 function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
@@ -162,6 +162,15 @@ function vChk(){
   for(let k=0;k<Math.min(50,n-60);k++){const ix=n-1-k,r=AR[ix],open=chkSel===k;
     h+=`<div class="card" style="padding:10px"><div onclick="chkSel=${open?-1:k};render()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center"><b>${fmtDate(r[0])} · ${SLOT[r[1]]}</b><span>${open?'▲':'▼'}</span></div>${open?chkDetail(AR,ix):''}</div>`}
   return h}
+function vW15(){
+  const AR=allDraws(),D=AR.map(r=>r[2]),g=guesses3(D,true)[6],fw=Array(71).fill(0);
+  for(let w=10;w<=15;w++)D.slice(-w).forEach(d=>d.forEach(x=>fw[x]+=1/6));
+  const ns=[...Array(70)].map((_,i)=>i+1),hot=ns.slice().sort((a,b)=>fw[b]-fw[a]||a-b).slice(0,10);
+  const row=n=>`<div class="row"><div class="lab" style="min-width:22px"></div>${ball(n)}<div class="bar" style="width:${Math.max(6,fw[n]/Math.max(...fw)*80).toFixed(0)}%"></div><b style="margin-inline-start:6px">${fw[n].toFixed(1)}</b></div>`;
+  return `<div class="card"><h2>🔥 ניחוש 7 · חום 10–15 הגרלות</h2>${balls(g[1],'big')}<div class="note">4 המספרים החמים ביותר בחלון + 3 החזקים ביותר מהמספרים שלך בחלון.</div></div>
+  <div class="card"><h2>10 החמים ביותר (ממוצע פעמים ב-10 עד 15 ההגרלות האחרונות)</h2>${hot.map(row).join('')}</div>
+  <div class="card"><h2>המספרים שלך</h2>${MY.slice().sort((a,b)=>fw[b]-fw[a]).map(row).join('')}</div>
+  <div class="note">הממוצע לכל מספר באקראי: כ-3.0 פעמים בחלון של 12.5 הגרלות. מה שיצא בעבר לא מנבא את ההגרלה הבאה.</div>`}
 function vHist(){
   const AR=allDraws(),G=pick5(guesses3(AR.map(r=>r[2]),true)).map(x=>x[1]),R=AR.slice().reverse();
   const leg=`<div class="card"><div class="sub" style="text-align:right">סימון ב-5 ההגרלות האחרונות לפי הניחושים להגרלה הבאה: ${RN.map((n,i)=>`<b style="color:${RC[i]==='#00d4ff'?'#888':RC[i]}">● ניחוש ${i+1} (${n})</b>`).join(' · ')}. מספר שמופיע בכמה ניחושים מוקף בכמה עיגולים.</div></div>`;
@@ -257,7 +266,7 @@ function pasteAdd(){let ok=0,bad=0;document.getElementById('tx').value.split('\n
   saveX();document.getElementById('pm').textContent=`נוספו ${ok} · נכשלו ${bad}`}
 function delX(i){extra.splice(i,1);saveX();render()}
 
-function render(){nav();if(!allDraws().length){document.getElementById('app').innerHTML='<div class="card sub">טוען הגרלות…</div>';return}const f={home:vHome,hist:vHist,stat:vStat,pred:vPred,chk:vChk,data:vData}[tab];document.getElementById('app').innerHTML=f();tick()}
+function render(){nav();if(!allDraws().length){document.getElementById('app').innerHTML='<div class="card sub">טוען הגרלות…</div>';return}const f={home:vHome,hist:vHist,stat:vStat,pred:vPred,chk:vChk,w15:vW15,data:vData}[tab];document.getElementById('app').innerHTML=f();tick()}
 render();
 async function loadData(){
   try{const r=await fetch('draws.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
