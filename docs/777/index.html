@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e6007e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="777 שיטתי">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>777 שיטתי</title>
+<style>
+:root{--p:#e6007e;--pd:#a8005c;--pl:#ffe3f1;--pm:#ff7ab8;--bg:#fff5fa;--ink:#3a0a26;--gold:#ffb703}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Arial,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;text-align:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #a8005c55}
+header h1{margin:0;font-size:22px;letter-spacing:.5px}
+header small{opacity:.9;font-size:12px}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px #e6007e22;border:1px solid #ffd0e8}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--pd)}
+.balls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.b{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 28%,#ff8cc6,var(--p) 65%,var(--pd));color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px #a8005c55}
+.b.big{width:44px;height:44px;font-size:18px}
+.b.ev{background:radial-gradient(circle at 30% 28%,#fff2a8,#ffd400 65%,#c9a200);color:#4a3b00;text-shadow:none}
+.b.od{background:radial-gradient(circle at 30% 28%,#8be3a0,#1fa653 65%,#0d6b33);color:#fff}
+.b.hit{outline:3px solid var(--p);outline-offset:1px}
+.b.miss{opacity:.35;box-shadow:none}
+.timer{font-size:34px;font-weight:800;text-align:center;color:var(--p);direction:ltr;letter-spacing:2px}
+.sub{text-align:center;color:#8a4a6d;font-size:13px}
+nav.bottom{position:fixed;bottom:0;right:0;left:0;background:#fff;border-top:2px solid #ffc2e1;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.bottom button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;color:#9a6b84;font-family:inherit}
+nav.bottom button span{display:block;font-size:20px}
+nav.bottom button.on{color:var(--p);font-weight:700}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;padding-bottom:2px}
+.chip{border:1.5px solid var(--pm);background:#fff;color:var(--pd);border-radius:20px;padding:7px 14px;font-size:13px;white-space:nowrap;font-family:inherit}
+.chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+.row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #ffd0e8}
+.row:last-child{border:0}
+.lab{font-size:12px;color:#8a4a6d;min-width:70px}
+.bar{height:10px;background:linear-gradient(90deg,var(--pm),var(--p));border-radius:6px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cell{border-radius:10px;text-align:center;padding:6px 0;font-size:12px;border:1px solid #ffd0e8}
+.cell b{display:block;font-size:15px}
+.pick{border:1.5px solid var(--pm);background:#fff;border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;color:var(--pd);font-family:inherit}
+.pick.on{background:var(--p);color:#fff;border-color:var(--p)}
+.btn{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;width:100%;font-family:inherit}
+.btn.alt{background:#fff;color:var(--pd);border:1.5px solid var(--pm)}
+input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5px solid var(--pm);border-radius:10px;background:#fff;width:100%}
+.note{font-size:12px;color:#8a4a6d;background:var(--pl);border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.5}
+.kv{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.big-n{font-size:28px;font-weight:800;color:var(--p)}
+.hide{display:none}
+.slider{display:flex;align-items:center;gap:8px;margin:8px 0}
+.slider input{padding:0}
+.slider span{min-width:84px;font-size:13px}
+.slider em{min-width:30px;font-style:normal;font-weight:700;color:var(--p);text-align:left}
+</style>
+</head>
+<body>
+<header><h1>🎰 777 שיטתי</h1><small>סטטיסטיקה · ניחוש · בדיקה אחורה</small></header>
+<main id="app"></main>
+<nav class="bottom" id="nav"></nav>
+<script>
+let BASE=[];const BUILD='1796544229';
+const LS_X='p777_extra', LS_W='p777_w';
+const DW={r:1,a:.5,g:.5,p:.3};
+let extra=[],W={...DW};
+try{extra=JSON.parse(localStorage.getItem(LS_X)||'[]')}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(LS_W)||'null');if(s)W=s}catch(e){}
+const saveX=()=>{try{localStorage.setItem(LS_X,JSON.stringify(extra))}catch(e){}};
+const saveW=()=>{try{localStorage.setItem(LS_W,JSON.stringify(W))}catch(e){}};
+const key=r=>r[0]+(r[1]==='M'?'0':'1');
+function allDraws(){const m=new Map();[...BASE,...extra].forEach(r=>m.set(r[0]+r[1],r));return [...m.values()].sort((a,b)=>key(a).localeCompare(key(b)))}
+const HEB=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+const SLOT={M:'צהריים',E:'ערב'};
+function fmtDate(s){const [y,m,d]=s.split('-').map(Number);const dt=new Date(y,m-1,d);return `יום ${HEB[dt.getDay()]} ${d}.${m}.${y}`}
+const ball=(n,c='')=>`<div class="b ${n%2?'od':'ev'} ${c}">${n}</div>`;
+const balls=(a,c='',h=null)=>`<div class="balls">${a.map(n=>ball(n,(h?(h.has(n)?'hit':'miss'):'')+' '+c)).join('')}</div>`;
+
+/* ---------- מודל ---------- */
+function z(a){const m=a.reduce((x,y)=>x+y,0)/a.length;const sd=Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)||1;return a.map(x=>(x-m)/sd)}
+function scores(D,w){
+  const n=D.length,R=Math.min(40,n);
+  const fr=Array(71).fill(0),fa=Array(71).fill(0),gap=Array(71).fill(n);
+  D.forEach((d,i)=>d.forEach(x=>{fa[x]++;if(i>=n-R)fr[x]++;gap[x]=n-1-i}));
+  const last=new Set(D[n-1]);const nums=[...Array(70)].map((_,i)=>i+1);
+  const zr=z(nums.map(x=>fr[x])),za=z(nums.map(x=>fa[x])),zg=z(nums.map(x=>Math.min(gap[x],12)));
+  return nums.map((x,i)=>({n:x,s:w.r*zr[i]+w.a*za[i]+w.g*zg[i]+w.p*(last.has(x)?1:0),fr:fr[x],fa:fa[x],gap:gap[x]})).sort((a,b)=>b.s-a.s);
+}
+const top7=(D,w)=>scores(D,w).slice(0,7).map(o=>o.n).sort((a,b)=>a-b);
+function backtest(D,w,from,to){
+  const out=[];
+  for(let i=Math.max(30,from);i<Math.min(D.length,to);i++){
+    const p=top7(D.slice(0,i),w),set=new Set(D[i]);
+    out.push({i,p,hits:p.filter(x=>set.has(x)).length});
+  }
+  return out;
+}
+const avg=a=>a.length?a.reduce((x,y)=>x+y.hits,0)/a.length:0;
+const BASEL=7*17/70;
+
+/* ---------- ניווט ---------- */
+const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['data','➕','נתונים']];
+let tab='home',sub={stat:'hot',pred:'now',data:'grid'};
+let picked=new Set();let histN=60;
+function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function setSub(t,s){sub[t]=s;render()}
+function chips(t,list){return `<div class="chips">${list.map(l=>`<button class="chip ${sub[t]===l[0]?'on':''}" onclick="setSub('${t}','${l[0]}')">${l[1]}</button>`).join('')}</div>`}
+
+/* ---------- טיימר ---------- */
+function times(dow){return dow<=4?[[13,30],[19,30]]:dow===5?[[13,0]]:[[21,30]]}
+function nextDraw(){
+  const now=new Date();
+  for(let k=0;k<9;k++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k);
+    for(const [h,m] of times(d.getDay())){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m);if(t>now)return t}}
+}
+function tick(){const el=document.getElementById('tm');if(!el)return;const t=nextDraw(),s=Math.max(0,Math.floor((t-new Date())/1000));
+  const p=x=>String(x).padStart(2,'0');el.textContent=`${p(Math.floor(s/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
+setInterval(tick,1000);
+
+/* ---------- מסכים ---------- */
+function vHome(){
+  const R=allDraws(),D=R.map(r=>r[2]),L=R[R.length-1],nt=nextDraw();
+  const pr=top7(D,W),bt=backtest(D,W,D.length-60,D.length);
+  return `<div class="card"><h2>⏱ ההגרלה הבאה</h2><div class="timer" id="tm">--:--:--</div>
+  <div class="sub">${fmtDate(nt.getFullYear()+'-'+(nt.getMonth()+1)+'-'+nt.getDate())} · ${String(nt.getHours()).padStart(2,'0')}:${String(nt.getMinutes()).padStart(2,'0')}</div></div>
+  <div class="card"><h2>🎯 הניחוש להגרלה הבאה (7 מספרים)</h2>${balls(pr,'big')}
+  <div class="note">ממוצע פגיעות בבדיקה אחורה (${bt.length} הגרלות): <b>${avg(bt).toFixed(2)}</b> · אקראי טהור: <b>${BASEL.toFixed(2)}</b></div></div>
+  <div class="card"><h2>🏁 ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>
+  <div class="card"><div class="kv"><span>הגרלות במערכת</span><b class="big-n">${R.length}</b></div></div>`;
+}
+function vHist(){
+  const R=allDraws().slice().reverse();
+  return R.slice(0,histN).map(r=>`<div class="card"><div class="sub" style="margin-bottom:8px;text-align:right"><b>${fmtDate(r[0])}</b> · ${SLOT[r[1]]}</div>${balls(r[2].slice().sort((a,b)=>a-b))}</div>`).join('')+`<div class="sub">מוצגות ${Math.min(histN,R.length)} מתוך ${R.length}</div>`+(histN<R.length?`<button class="btn alt" style="margin-top:8px" onclick="histN+=100;render()">הצג עוד 100</button>`:'');
+}
+function freq(D,last){const f=Array(71).fill(0);D.slice(-last).forEach(d=>d.forEach(x=>f[x]++));return f}
+function vStat(){
+  const D=allDraws().map(r=>r[2]);let h='';
+  h+=chips('stat',[['hot','🔥 חמים/קרים'],['freq','📊 תדירות'],['gap','⏳ עיכוב'],['pairs','🔗 זוגות']]);
+  if(sub.stat==='hot'){
+    const f=freq(D,40),a=[...Array(70)].map((_,i)=>i+1).sort((x,y)=>f[y]-f[x]||x-y);
+    h+=`<div class="card"><h2>🔥 10 החמים (40 הגרלות אחרונות)</h2>${balls(a.slice(0,10),'big')}</div>
+    <div class="card"><h2>🧊 10 הקרים</h2>${balls(a.slice(-10).reverse(),'big')}</div>
+    <div class="note">מצופה: כל מספר עולה ב-24.3% מההגרלות, כלומר ~9.7 פעמים מתוך 40.</div>`;
+  }
+  if(sub.stat==='freq'){
+    const f=freq(D,D.length),mx=Math.max(...f.slice(1));
+    h+=`<div class="card"><h2>תדירות כל המספרים (${D.length} הגרלות)</h2><div class="grid">${[...Array(70)].map((_,i)=>{const n=i+1,o=f[n]/mx;return `<div class="cell" style="background:rgba(230,0,126,${(.08+o*.6).toFixed(2)});color:${o>.7?'#fff':'#3a0a26'}"><b>${n}</b>${f[n]}</div>`}).join('')}</div></div>`;
+  }
+  if(sub.stat==='gap'){
+    const sc=scores(D,W).slice().sort((a,b)=>b.gap-a.gap).slice(0,12);
+    h+=`<div class="card"><h2>⏳ הכי מתעכבים</h2>${sc.map(o=>`<div class="row">${ball(o.n)}<div class="lab">${o.gap} הגרלות</div><div class="bar" style="width:${Math.min(100,o.gap*8)}%"></div></div>`).join('')}</div>
+    <div class="note">פער ממוצע בין עליות של מספר: ~4.1 הגרלות.</div>`;
+  }
+  if(sub.stat==='pairs'){
+    const K=Math.min(10,D.length),m={};
+    D.slice(-K).forEach(d=>{const s=d.slice().sort((a,b)=>a-b);for(let i=0;i<s.length;i++)for(let j=i+1;j<s.length;j++){const k=s[i]+'-'+s[j];m[k]=(m[k]||0)+1}});
+    const l=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    h+=`<div class="card"><h2>🔗 זוגות שחוזרים (${K} אחרונות)</h2>${l.map(([k,c])=>`<div class="row">${k.split('-').map(n=>ball(n)).join('')}<div class="lab">${c} מתוך ${K}</div></div>`).join('')}</div>
+    <div class="note">מצופה לזוג: ~0.56 פעמים ב-${K} הגרלות.</div>`;
+  }
+  return h;
+}
+function vPred(){
+  const R=allDraws(),D=R.map(r=>r[2]);let h='';
+  h+=chips('pred',[['now','🎯 ניחוש'],['bt','🧪 בדיקה אחורה'],['w','⚙️ משקולות']]);
+  if(sub.pred==='now'){
+    const sc=scores(D,W),pr=sc.slice(0,7).map(o=>o.n).sort((a,b)=>a-b),mx=sc[0].s,mn=sc[sc.length-1].s;
+    h+=`<div class="card"><h2>הניחוש להגרלה הבאה</h2>${balls(pr,'big')}</div>
+    <div class="card"><h2>דירוג 15 המובילים</h2>${sc.slice(0,15).map((o,i)=>`<div class="row"><div class="lab" style="min-width:22px">${i+1}</div>${ball(o.n)}<div class="bar" style="width:${(10+80*(o.s-mn)/(mx-mn)).toFixed(0)}%"></div></div>`).join('')}</div>
+    <div class="note">הציון משלב: תדירות ב-40 ההגרלות האחרונות, תדירות כללית, עיכוב, וחזרה מההגרלה הקודמת — לפי המשקולות שבטאב ⚙️.</div>`;
+  }
+  if(sub.pred==='bt'){
+    const bt=backtest(D,W,D.length-60,D.length),a=avg(bt),last=bt.slice(-15).reverse(),fa=backtest(D,W,30,D.length);
+    h+=`<div class="card"><h2>הצלחה בעבר (${bt.length} הגרלות)</h2>
+    <div class="kv"><span>ממוצע פגיעות של המודל</span><b class="big-n">${a.toFixed(2)}</b></div>
+    <div class="kv"><span>אקראי טהור (7×17÷70)</span><b>${BASEL.toFixed(2)}</b></div>
+    <div class="kv"><span>הפרש</span><b style="color:${a>=BASEL?'#0a8a3a':'#c0392b'}">${(a-BASEL>=0?'+':'')}${(a-BASEL).toFixed(2)}</b></div>
+    <div class="kv"><span>על כל ההיסטוריה (${fa.length} הגרלות)</span><b>${avg(fa).toFixed(3)}</b></div></div>
+    <div class="card"><h2>15 האחרונות</h2>${last.map(o=>{const r=R[o.i],set=new Set(D[o.i]);return `<div class="row"><div class="lab" style="min-width:64px">${r[0].slice(5).split('-').reverse().join('.')} ${r[1]==='M'?'צ':'ע'}<br><b>${o.hits} פגיעות</b></div>${balls(o.p,'',set)}</div>`}).join('')}</div>
+    <div class="note">כל ניחוש נבנה רק מהנתונים שהיו לפני אותה הגרלה. זהו המדד האמיתי: אם הממוצע לא עולה על האקראי, למודל אין יתרון.</div>`;
+  }
+  if(sub.pred==='w'){
+    const lab={r:'חום אחרון',a:'תדירות כללית',g:'עיכוב',p:'חזרה מקודמת'};
+    h+=`<div class="card"><h2>משקולות המודל</h2>${Object.keys(lab).map(k=>`<div class="slider"><span>${lab[k]}</span><input type="range" min="0" max="2" step="0.1" value="${W[k]}" oninput="W['${k}']=+this.value;this.nextElementSibling.textContent=this.value;saveW()"><em>${W[k]}</em></div>`).join('')}
+    <button class="btn alt" onclick="W={...DW};saveW();render()" style="margin-top:6px">איפוס</button></div>
+    <div class="card"><h2>שיפור אוטומטי</h2><button class="btn" onclick="optimize()">🔧 חפש משקולות טובות יותר</button><div id="opt" class="note">מחפש על ההגרלות הישנות, ובודק על 20 האחרונות שלא נראו בחיפוש.</div></div>`;
+  }
+  return h;
+}
+function optimize(){
+  const D=allDraws().map(r=>r[2]),n=D.length,cut=n-20;
+  const ev=w=>avg(backtest(D,w,Math.max(30,cut-250),cut));let best={...W},bs=ev(W);
+  for(let i=0;i<150;i++){const w={r:Math.random()*2,a:Math.random()*2,g:Math.random()*2,p:Math.random()*2};const s=ev(w);if(s>bs){bs=s;best=w}}
+  Object.keys(best).forEach(k=>best[k]=Math.round(best[k]*10)/10);
+  const val=avg(backtest(D,best,cut,n)),old=avg(backtest(D,W,cut,n));
+  W=best;saveW();render();setSub('pred','w');
+  document.getElementById('opt').innerHTML=`נבחרו משקולות חדשות.<br>בחיפוש: ${bs.toFixed(2)} · <b>בבדיקה על 20 הגרלות שלא נראו: ${val.toFixed(2)}</b> (קודם ${old.toFixed(2)}, אקראי ${BASEL.toFixed(2)}).<br>אם הבדיקה החדשה לא עולה — זה רק התאמת יתר.`;
+}
+function vData(){
+  const today=new Date(),ds=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  let h=chips('data',[['grid','👆 הזנה ידנית'],['paste','📋 הדבקה'],['mine','🗂 שלי']]);
+  if(sub.data==='grid'){
+    h+=`<div class="card"><h2>הוספת הגרלה</h2><div style="display:flex;gap:8px;margin-bottom:10px"><input type="date" id="dd" value="${ds}"><select id="ds"><option value="M">צהריים</option><option value="E">ערב</option></select></div>
+    <div class="sub" style="margin-bottom:8px">נבחרו <b id="pc">${picked.size}</b> מתוך 17</div>
+    <div class="grid" style="grid-template-columns:repeat(7,1fr)">${[...Array(70)].map((_,i)=>`<button class="pick ${picked.has(i+1)?'on':''}" onclick="tg(${i+1},this)">${i+1}</button>`).join('')}</div>
+    <button class="btn" style="margin-top:12px" onclick="addDraw()">שמור הגרלה</button><button class="btn alt" style="margin-top:8px" onclick="picked.clear();render()">נקה</button></div>`;
+  }
+  if(sub.data==='paste'){
+    h+=`<div class="card"><h2>הדבקת הגרלות</h2><textarea id="tx" rows="6" placeholder="שורה לכל הגרלה:&#10;2026-12-06 M: 1,2,3,...(17 מספרים)"></textarea><button class="btn" style="margin-top:10px" onclick="pasteAdd()">הוסף</button><div id="pm" class="note">M = צהריים, E = ערב</div></div>`;
+  }
+  if(sub.data==='mine'){
+    h+=`<div class="card"><h2>הגרלות שהוספתי (${extra.length})</h2>${extra.length?extra.map((r,i)=>`<div class="row"><div class="lab" style="min-width:90px">${r[0]} ${r[1]}</div><div style="flex:1;font-size:12px">${r[2].join(', ')}</div><button class="chip" onclick="delX(${i})">מחק</button></div>`).join(''):'<div class="sub">עדיין לא הוספת</div>'}</div>
+    <button class="btn alt" onclick="navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(extra));this.textContent='הועתק ✓'">העתק גיבוי</button>`;
+  }
+  return h;
+}
+function tg(n,el){if(picked.has(n))picked.delete(n);else if(picked.size<17)picked.add(n);el.classList.toggle('on',picked.has(n));document.getElementById('pc').textContent=picked.size}
+function addDraw(){if(picked.size!==17){document.getElementById('pc').parentNode.innerHTML='<b style="color:#c0392b">צריך לבחור בדיוק 17 מספרים (נבחרו '+picked.size+')</b>';return}
+  extra.push([document.getElementById('dd').value,document.getElementById('ds').value,[...picked].sort((a,b)=>a-b)]);saveX();picked.clear();sub.data='mine';render()}
+function pasteAdd(){let ok=0,bad=0;document.getElementById('tx').value.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s*([ME]):\s*(.+)$/i);if(!m)return l.trim()&&bad++;
+  const nums=m[3].split(/[,\s]+/).map(Number).filter(x=>x>=1&&x<=70);if(new Set(nums).size!==17){bad++;return}extra.push([m[1],m[2].toUpperCase(),[...new Set(nums)].sort((a,b)=>a-b)]);ok++});
+  saveX();document.getElementById('pm').textContent=`נוספו ${ok} · נכשלו ${bad}`}
+function delX(i){extra.splice(i,1);saveX();render()}
+
+function render(){nav();if(!allDraws().length){document.getElementById('app').innerHTML='<div class="card sub">טוען הגרלות…</div>';return}const f={home:vHome,hist:vHist,stat:vStat,pred:vPred,data:vData}[tab];document.getElementById('app').innerHTML=f();tick()}
+render();
+async function loadData(){
+  try{const r=await fetch('draws.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
+    if(Array.isArray(j)&&j.length&&JSON.stringify(j.slice(-1))!==JSON.stringify(BASE.slice(-1))||j.length!==BASE.length){BASE=j;return true}}catch(e){}
+  return false}
+async function checkVersion(){
+  try{const r=await fetch('version.json?'+Date.now(),{cache:'no-store'});const v=await r.json();if(v.build&&v.build!==BUILD){location.reload();}}catch(e){}}
+loadData().then(()=>render());
+setInterval(async()=>{if(await loadData())render();checkVersion()},60000);
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden){if(await loadData())render();checkVersion()}});
+if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
+</script>
+</body>
+</html>
