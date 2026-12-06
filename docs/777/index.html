@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796555930';
+let BASE=[];const BUILD='1796556088';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -146,12 +146,15 @@ function vHome(){
 }
 const RC=['#0050ff','#ff1a1a','#9400ff','#000'],RN=['כחול','אדום','סגול','שחור'];
 function ringBalls(a,G){return `<div class="balls">${a.map(n=>{const k=G.map((g,i)=>g.includes(n)?i:-1).filter(i=>i>=0);const sh=k.map((i,j)=>`0 0 0 ${4*(j+1)}px ${RC[i]}`).join(',');return `<div class="b ${n%2?'od':'ev'}" style="${k.length?`box-shadow:${sh};margin:${4*k.length}px`:''}">${n}</div>`}).join('')}</div>`}
-function vChk(){
-  const AR=allDraws(),L=AR[AR.length-1],real=new Set(L[2]),G=guesses3(AR.slice(0,-1).map(r=>r[2])).slice(0,4);
+let chkSel=0;
+function chkDetail(AR,ix){
+  const L=AR[ix],real=new Set(L[2]),G=guesses3(AR.slice(0,ix).map(r=>r[2])).slice(0,4);
   const nm=['ניחוש 1 · חמים','ניחוש 2 · תדירות כללית','ניחוש 3 · המודל בלי החפיפות','ניחוש 4 · שילוב'];
-  let h=`<div class="card"><h2>ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>`;
-  h+=G.map((g,i)=>{const hit=g[1].filter(n=>real.has(n));return `<div class="card"><h2>${nm[i]} — פגע ${hit.length} מתוך 7</h2>${balls(g[1],'',real)}${hit.length?`<div class="note">פגעו: ${hit.join(', ')}</div>`:''}</div>`}).join('');
-  h+=`<div class="note">הניחושים כאן מחושבים מכל ההגרלות שהיו לפני ההגרלה האחרונה, בדיוק כמו שהיו נתונים לפניה. מספר שפגע מוקף בעיגול ורוד, ואלה שלא פגעו מעומעמים. הממוצע באקראי הוא 1.7 פגיעות.</div>`;
+  return `<div style="margin:8px 0">${balls(L[2].slice().sort((a,b)=>a-b))}</div>`+G.map((g,i)=>{const hit=g[1].filter(n=>real.has(n));return `<div style="margin-top:10px"><div class="sub" style="text-align:right"><b>${nm[i]} — פגע ${hit.length} מתוך 7</b></div>${balls(g[1],'',real)}</div>`}).join('')}
+function vChk(){
+  const AR=allDraws(),n=AR.length;let h='<div class="note">לחץ על הגרלה כדי לראות את התוצאה ואת הניחושים שהיו לה. הניחושים מחושבים מההגרלות שלפניה. מספר שפגע מוקף בעיגול ורוד. הממוצע באקראי: 1.7 פגיעות.</div>';
+  for(let k=0;k<Math.min(50,n-60);k++){const ix=n-1-k,r=AR[ix],open=chkSel===k;
+    h+=`<div class="card" style="padding:10px"><div onclick="chkSel=${open?-1:k};render()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center"><b>${fmtDate(r[0])} · ${SLOT[r[1]]}</b><span>${open?'▲':'▼'}</span></div>${open?chkDetail(AR,ix):''}</div>`}
   return h}
 function vHist(){
   const AR=allDraws(),G=guesses3(AR.map(r=>r[2])).slice(0,4).map(x=>x[1]),R=AR.slice().reverse();
