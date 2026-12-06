@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796561042';
+let BASE=[];const BUILD='1796564783';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -133,7 +133,7 @@ function guesses3(D,my){const sc=scores(D,W,my),f40=freq(D,40),fa=freq(D,D.lengt
   const co=(a,b)=>L.reduce((c,d)=>c+(d.includes(a)&&d.includes(b)?1:0),0);
   const cmb=(arr,k)=>k===0?[[]]:arr.length<k?[]:[...cmb(arr.slice(1),k-1).map(c=>[arr[0],...c]),...cmb(arr.slice(1),k)];
   let best=null,bs=-1;for(const A of cmb(T1,4))for(const B of cmb(T2,3)){const g=[...A,...B];let sc2=0;for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)sc2+=co(g[i],g[j]);if(sc2>bs){bs=sc2;best=g}}
-  return [['1 · חמים (הכי הרבה ב-40 האחרונות)',top(by(f40))],['2 · תדירות כללית (כל ההיסטוריה)',top(by(fa))],['3 · המודל בלי מספרים משני הניחושים האחרים (3 זוגיים + 4 אי-זוגיים)',[...ev,...od].sort((x,y)=>x-y)],['4 · שילוב: 4 מהחמים ביותר + 3 מהשניים בחוזקם, הצירוף שיצא הכי הרבה ביחד ב-40 האחרונות',best.slice().sort((x,y)=>x-y)],['שבעת השניים בחוזקם (לידיעה)',T2.slice().sort((x,y)=>x-y)]]}
+  return [['1 · חמים (הכי הרבה ב-40 האחרונות)',top(by(f40))],['2 · תדירות כללית (כל ההיסטוריה)',top(by(fa))],['3 · המודל בלי מספרים משני הניחושים האחרים (3 זוגיים + 4 אי-זוגיים)',[...ev,...od].sort((x,y)=>x-y)],['4 · שילוב: 4 מהחמים ביותר + 3 מהשניים בחוזקם, הצירוף שיצא הכי הרבה ביחד ב-40 האחרונות',best.slice().sort((x,y)=>x-y)],['שבעת השניים בחוזקם (לידיעה)',T2.slice().sort((x,y)=>x-y)],['6 · המספרים שלי',MY.slice().sort((x,y)=>x-y)]]}
 const g3html=D=>guesses3(D,true).map(([t,g])=>`<div class="sub" style="margin:8px 0 4px;text-align:right"><b>ניחוש ${t}</b></div>${balls(g,'big')}`).join('');
 function vHome(){
   const R=allDraws(),D=R.map(r=>r[2]),L=R[R.length-1],nt=nextDraw();
@@ -145,14 +145,15 @@ function vHome(){
   <div class="card"><h2>🏁 ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>
   <div class="card"><div class="kv"><span>הגרלות במערכת</span><b class="big-n">${R.length}</b></div></div>`;
 }
-const RC=['#0050ff','#ff1a1a','#9400ff','#000'],RN=['כחול','אדום','סגול','שחור'];
+const RC=['#0050ff','#ff1a1a','#9400ff','#000','#ff8a00'],RN=['כחול','אדום','סגול','שחור','כתום']
+const pick5=g=>[...g.slice(0,4),g[5]];;
 function ringBalls(a,G){return `<div class="balls">${a.map(n=>{const k=G.map((g,i)=>g.includes(n)?i:-1).filter(i=>i>=0);const sh=k.map((i,j)=>`0 0 0 ${4*(j+1)}px ${RC[i]}`).join(',');return `<div class="b ${n%2?'od':'ev'}" style="${k.length?`box-shadow:${sh};margin:${4*k.length}px`:''}">${n}</div>`}).join('')}</div>`}
 let chkSel=0;
 const ncol=n=>`hsl(${Math.round((n*137.508)%360)},85%,42%)`;
 const cballs=(a,real)=>`<div class="balls">${a.map(n=>`<div class="b ${real.has(n)?'hit':'miss'}" style="background:${ncol(n)};color:#fff;${real.has(n)?'':'opacity:.5;'}">${n}</div>`).join('')}</div>`;
 function chkDetail(AR,ix){
-  const L=AR[ix],real=new Set(L[2]),G=guesses3(AR.slice(0,ix).map(r=>r[2])).slice(0,4);
-  const nm=['ניחוש 1 · חמים','ניחוש 2 · תדירות כללית','ניחוש 3 · המודל בלי החפיפות','ניחוש 4 · שילוב'];
+  const L=AR[ix],real=new Set(L[2]),G=pick5(guesses3(AR.slice(0,ix).map(r=>r[2])));
+  const nm=['ניחוש 1 · חמים','ניחוש 2 · תדירות כללית','ניחוש 3 · המודל בלי החפיפות','ניחוש 4 · שילוב','ניחוש 6 · המספרים שלי'];
   return `<div style="margin:8px 0">${balls(L[2].slice().sort((a,b)=>a-b))}</div>`+G.map((g,i)=>{const hit=g[1].filter(n=>real.has(n));return `<div style="margin-top:10px"><div class="sub" style="text-align:right"><b>${nm[i]} — פגע ${hit.length} מתוך 7</b></div>${cballs(g[1],real)}</div>`}).join('')}
 function vChk(){
   const AR=allDraws(),n=AR.length;let h='<div class="note">לחץ על הגרלה כדי לראות את התוצאה ואת הניחושים שהיו לה. הניחושים מחושבים מההגרלות שלפניה. מספר שפגע מוקף בעיגול ורוד. הממוצע באקראי: 1.7 פגיעות.</div>';
@@ -160,7 +161,7 @@ function vChk(){
     h+=`<div class="card" style="padding:10px"><div onclick="chkSel=${open?-1:k};render()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center"><b>${fmtDate(r[0])} · ${SLOT[r[1]]}</b><span>${open?'▲':'▼'}</span></div>${open?chkDetail(AR,ix):''}</div>`}
   return h}
 function vHist(){
-  const AR=allDraws(),G=guesses3(AR.map(r=>r[2]),true).slice(0,4).map(x=>x[1]),R=AR.slice().reverse();
+  const AR=allDraws(),G=pick5(guesses3(AR.map(r=>r[2]),true)).map(x=>x[1]),R=AR.slice().reverse();
   const leg=`<div class="card"><div class="sub" style="text-align:right">סימון ב-5 ההגרלות האחרונות לפי הניחושים להגרלה הבאה: ${RN.map((n,i)=>`<b style="color:${RC[i]==='#00d4ff'?'#888':RC[i]}">● ניחוש ${i+1} (${n})</b>`).join(' · ')}. מספר שמופיע בכמה ניחושים מוקף בכמה עיגולים.</div></div>`;
   return leg+R.slice(0,histN).map((r,ix)=>`<div class="card"><div class="sub" style="margin-bottom:8px;text-align:right"><b>${fmtDate(r[0])}</b> · ${SLOT[r[1]]}</div>${ix<5?ringBalls(r[2].slice().sort((a,b)=>a-b),G):balls(r[2].slice().sort((a,b)=>a-b))}</div>`).join('')+`<div class="sub">מוצגות ${Math.min(histN,R.length)} מתוך ${R.length}</div>`+(histN<R.length?`<button class="btn alt" style="margin-top:8px" onclick="histN+=100;render()">הצג עוד 100</button>`:'');
 }
