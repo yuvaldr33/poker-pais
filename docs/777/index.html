@@ -65,7 +65,7 @@ input,select,textarea{font-family:inherit;font-size:15px;padding:9px;border:1.5p
 <main id="app"></main>
 <nav class="bottom" id="nav"></nav>
 <script>
-let BASE=[];const BUILD='1796549271';
+let BASE=[];const BUILD='1796555930';
 const LS_X='p777_extra', LS_W='p777_w';
 const DW={r:1,a:.5,g:.5,p:.3};
 let extra=[],W={...DW};
@@ -104,7 +104,7 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y.hits,0)/a.length:0;
 const BASEL=7*17/70;
 
 /* ---------- ניווט ---------- */
-const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['data','➕','נתונים']];
+const TABS=[['home','🏠','ראשי'],['hist','📜','היסטוריה'],['stat','📊','סטטיסטיקה'],['pred','🎯','ניחוש'],['chk','✅','בדיקת הגרלות'],['data','➕','נתונים']];
 let tab='home',sub={stat:'hot',pred:'now',data:'grid'};
 let picked=new Set();let histN=60;
 function nav(){document.getElementById('nav').innerHTML=TABS.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('')}
@@ -146,6 +146,13 @@ function vHome(){
 }
 const RC=['#0050ff','#ff1a1a','#9400ff','#000'],RN=['כחול','אדום','סגול','שחור'];
 function ringBalls(a,G){return `<div class="balls">${a.map(n=>{const k=G.map((g,i)=>g.includes(n)?i:-1).filter(i=>i>=0);const sh=k.map((i,j)=>`0 0 0 ${4*(j+1)}px ${RC[i]}`).join(',');return `<div class="b ${n%2?'od':'ev'}" style="${k.length?`box-shadow:${sh};margin:${4*k.length}px`:''}">${n}</div>`}).join('')}</div>`}
+function vChk(){
+  const AR=allDraws(),L=AR[AR.length-1],real=new Set(L[2]),G=guesses3(AR.slice(0,-1).map(r=>r[2])).slice(0,4);
+  const nm=['ניחוש 1 · חמים','ניחוש 2 · תדירות כללית','ניחוש 3 · המודל בלי החפיפות','ניחוש 4 · שילוב'];
+  let h=`<div class="card"><h2>ההגרלה האחרונה</h2><div class="sub" style="margin-bottom:8px">${fmtDate(L[0])} · ${SLOT[L[1]]}</div>${balls(L[2].slice().sort((a,b)=>a-b))}</div>`;
+  h+=G.map((g,i)=>{const hit=g[1].filter(n=>real.has(n));return `<div class="card"><h2>${nm[i]} — פגע ${hit.length} מתוך 7</h2>${balls(g[1],'',real)}${hit.length?`<div class="note">פגעו: ${hit.join(', ')}</div>`:''}</div>`}).join('');
+  h+=`<div class="note">הניחושים כאן מחושבים מכל ההגרלות שהיו לפני ההגרלה האחרונה, בדיוק כמו שהיו נתונים לפניה. מספר שפגע מוקף בעיגול ורוד, ואלה שלא פגעו מעומעמים. הממוצע באקראי הוא 1.7 פגיעות.</div>`;
+  return h}
 function vHist(){
   const AR=allDraws(),G=guesses3(AR.map(r=>r[2])).slice(0,4).map(x=>x[1]),R=AR.slice().reverse();
   const leg=`<div class="card"><div class="sub" style="text-align:right">סימון ב-5 ההגרלות האחרונות לפי הניחושים להגרלה הבאה: ${RN.map((n,i)=>`<b style="color:${RC[i]==='#00d4ff'?'#888':RC[i]}">● ניחוש ${i+1} (${n})</b>`).join(' · ')}. מספר שמופיע בכמה ניחושים מוקף בכמה עיגולים.</div></div>`;
@@ -241,7 +248,7 @@ function pasteAdd(){let ok=0,bad=0;document.getElementById('tx').value.split('\n
   saveX();document.getElementById('pm').textContent=`נוספו ${ok} · נכשלו ${bad}`}
 function delX(i){extra.splice(i,1);saveX();render()}
 
-function render(){nav();if(!allDraws().length){document.getElementById('app').innerHTML='<div class="card sub">טוען הגרלות…</div>';return}const f={home:vHome,hist:vHist,stat:vStat,pred:vPred,data:vData}[tab];document.getElementById('app').innerHTML=f();tick()}
+function render(){nav();if(!allDraws().length){document.getElementById('app').innerHTML='<div class="card sub">טוען הגרלות…</div>';return}const f={home:vHome,hist:vHist,stat:vStat,pred:vPred,chk:vChk,data:vData}[tab];document.getElementById('app').innerHTML=f();tick()}
 render();
 async function loadData(){
   try{const r=await fetch('draws.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
