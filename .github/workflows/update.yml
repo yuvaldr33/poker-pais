@@ -25,6 +25,8 @@ jobs:
           python-version: "3.12"
       - run: pip install requests tzdata
       - run: python build_strategic.py
+      - run: python update_777.py
+        continue-on-error: true
       - run: python build_site.py
         continue-on-error: true
       - name: שמירת השינויים
