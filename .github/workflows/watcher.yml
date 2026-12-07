@@ -36,13 +36,15 @@ jobs:
           while [ "$(date +%s)" -lt "$end" ]; do
             git fetch -q origin main && git reset -q --hard origin/main
             python build_strategic.py || true
-            if ! git diff --quiet -- strategic/draws.json; then
+            python update_777.py || true
+            if ! git diff --quiet -- strategic/draws.json docs/777/draws.json; then
               git add docs strategic/draws.json
               git commit -q -m "עדכון הגרלות (שומר)"
               for i in 1 2 3 4; do
                 if git push -q origin HEAD:main; then break; fi
                 git fetch -q origin main && git reset -q --hard origin/main
                 python build_strategic.py || true
+            python update_777.py || true
                 git add docs strategic/draws.json
                 git diff --cached --quiet && break
                 git commit -q -m "עדכון הגרלות (שומר)"
