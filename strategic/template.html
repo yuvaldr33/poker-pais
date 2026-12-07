@@ -3278,12 +3278,15 @@ window.addEventListener("hashchange",()=>openTk(location.hash==="#trk"));
 function srcPanel(skip,groups){const AA=allDraws(),d=AA[skip-1],P=[AA[skip],AA[skip+1]].filter(Boolean),sn=k=>SUITS.find(x=>x[0]===k);
   const chip=v=>`<span class="cc" style="background:${CARD_COL[v]};color:${CARD_INK[v]||"#fff"}">${v}</span>`;
   const used=new Set();groups.forEach(g=>g.tix.forEach(t=>SK.forEach(k=>{if(t[k])used.add(t[k]);})));
+  const won=k=>groups.some(g=>g.tix.some(t=>t[k]&&d&&t[k]===d[k]));
   const dt=x=>{const v=(x.date||dateOfN(x.n)||"").split("-").reverse().slice(0,2).join("/");return v?` ${v}`:"";};
+  const head=`<tr><th>הגרלה</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>`;
   const row=(x,lab)=>`<tr><td class="hDt srcD"><b>${x.n}</b><br><small>${lab}</small><br><small>${x.time||""}${dt(x)}</small></td>${SK.map(k=>used.has(x[k])?`<td>${chip(x[k])}</td>`:`<td class="${sn(k)[3]?"r":""} hOff">${x[k]}</td>`).join("")}</tr>`;
-  const tk=t=>SK.filter(k=>t[k]).map(k=>`${sn(k)[2]} ${chip(t[k])}`).join(" · ");
-  return `<div class="srcP"><p><b>הצירופים נבנו מ־2 ההגרלות שלפני ${d?d.n:""}:</b> קלף צבוע = קלף שנכנס לאחד הטפסים שזכו.</p>
-  <div class="fTbl"><table dir="ltr"><tr><th>הגרלה</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>${P.map((x,i)=>row(x,i?"לפני 2":"לפני 1")).join("")}${d?`<tr class="fRes"><td class="hDt"><b>${d.n}</b><br><small>מה יצא</small></td>${SK.map(k=>`<td>${chip(d[k])}</td>`).join("")}</tr>`:""}</table></div>
-  ${groups.map(g=>`<p class="srcG"><b>${g.name}</b> – ${g.tix.length} ${g.tix.length>1?"צירופים":"צירוף"} שזכו:<br>${g.tix.map(t=>`✓ ${tk(t)}`).join("<br>")}</p>`).join("")}</div>`;}
+  const res=d?`<tr class="fRes"><td class="hDt srcD"><b>${d.n}</b><br><small>מה יצא</small><br><small>${d.time||""}${dt(d)}</small></td>${SK.map(k=>won(k)?cardTd(d[k],k,skip,{hit:true}):`<td class="${sn(k)[3]?"r":""} hOff">${d[k]}</td>`).join("")}</tr>`:"";
+  const tix=g=>`<div class="fTbl"><table dir="ltr">${head.replace("<th>הגרלה</th>","<th>צירוף</th>")}${g.tix.map((t,i)=>`<tr class="fWin"><td class="srcD">✓ ${i+1}</td>${SK.map(k=>t[k]?cardTd(t[k],k,skip,{hit:!!d&&d[k]===t[k]}):`<td class="fe">—</td>`).join("")}</tr>`).join("")}</table></div>`;
+  return `<div class="srcP"><p><b>הגרלה ${d?d.n:""} – מה יצא, ו־2 ההגרלות שמהן נבנו הטפסים.</b> עיגול = קלף שיצא בדיוק במקום של הטופס שזכה. בהגרלות שלפני: קלף צבוע = קלף שנכנס לטופס שזכה.</p>
+  <div class="fTbl"><table dir="ltr">${head}${res}${P.map((x,i)=>row(x,i?"לפני 2":"לפני 1")).join("")}</table></div>
+  ${groups.map(g=>`<p class="srcG"><b>${g.name}</b> – ${g.tix.length} ${g.tix.length>1?"צירופים":"צירוף"} שזכו:</p>${tix(g)}`).join("")}</div>`;}
 function srcGroups(skip,subs){const AA=allDraws(),d=AA[skip-1],it={skip,n:d.n,d},win=t=>{const ks=SK.filter(k=>t[k]);return ks.length>=2&&ks.every(k=>d[k]===t[k]);};
   return subs.map(name=>{const f=FITZ.find(x=>x[1]===name);let tix=[];try{tix=f?fTix(it,"itz",f[0]).filter(win):[];}catch(e){}return {name,tix};}).filter(g=>g.tix.length);}
 document.addEventListener("click",e=>{const b=e.target.closest(".srcBtn");if(!b)return;e.stopPropagation();e.preventDefault();const host=b.closest(".fRow")||b,nx=host.nextElementSibling;
