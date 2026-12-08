@@ -58,6 +58,16 @@ def from_myloto():
     return out
 
 
+def slot_time(day, t):
+    """myloto shows the time it posted the result (11:01, 09:10); the draw's time is the scheduled slot just before it."""
+    try:
+        slots = SCHEDULE[(dt.date.fromisoformat(day).weekday() + 1) % 7]
+        before = [x for x in slots if x <= t]
+        return before[-1] if before and t < (before[-1][:2] + ":59") else t
+    except Exception:
+        return t
+
+
 def from_feed():
     try:
         import requests
@@ -92,16 +102,30 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     canon = json.load(open(CANON, encoding="utf-8")) if os.path.exists(CANON) else []
     by_n = {r["n"]: r for r in canon if valid(r)}
-    for r in from_myloto():                     # הכי מהיר; מחליף הזנה ידנית אם יש
-        if r["n"] not in by_n or by_n[r["n"]].get("src") == "m":
+    # myloto is fast but has been wrong (54045: Q instead of K in hearts), so its rows stay provisional (src "y"):
+    # every run takes myloto's latest values again, and the archive – built from the official results – always wins.
+    for r in from_myloto():
+        cur = by_n.get(r["n"])
+        if cur is None or cur.get("src") in ("m", "y"):      # תיקון ידני (src "fix") רק הארכיון מחליף
+            r["src"] = "y"
+            r["time"] = slot_time(r["date"], r.get("time", ""))
+            if cur and cur.get("time") and not r.get("time"):
+                r["time"] = cur["time"]
+            if cur and any(cur.get(k) != r.get(k) for k in "SHDC"):
+                print(f"myloto: הגרלה {r['n']} השתנתה", {k: cur.get(k) for k in "SHDC"}, "->", {k: r[k] for k in "SHDC"})
             by_n[r["n"]] = r
-    for r in from_feed():                       # הארכיון ממלא חורים; לא דורס שורות קיימות
-        if r["n"] not in by_n or by_n[r["n"]].get("src") == "m":   # תוצאה שהוזנה ידנית מוחלפת ברשמית
-            if r["n"] in by_n and not r.get("time"):
-                r["time"] = by_n[r["n"]].get("time", "")
+    for r in from_feed():                       # הארכיון הוא הקובע: מחליף כל תוצאה שונה ומאשר תוצאות זמניות
+        cur = by_n.get(r["n"])
+        if cur is None:
             by_n[r["n"]] = r
-        elif not by_n[r["n"]].get("time") and r["time"]:
-            by_n[r["n"]]["time"] = r["time"]
+            continue
+        if any(cur.get(k) != r[k] for k in "SHDC"):
+            print(f"תיקון לפי הארכיון: הגרלה {r['n']}", {k: cur.get(k) for k in "SHDC"}, "->", {k: r[k] for k in "SHDC"})
+            for k in "SHDC":
+                cur[k] = r[k]
+        cur.pop("src", None)
+        if not cur.get("time") and r["time"]:
+            cur["time"] = r["time"]
     rows = sorted(by_n.values(), key=lambda r: -r["n"])
     # רק רצף בלי חורים מהחדשה אחורה
     clean = [rows[0]]
