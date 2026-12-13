@@ -3418,23 +3418,23 @@ function armTix(it,top){const ex=new Map(),near=new Map();
     T.forEach(t=>{const ks=SK.filter(k=>t[k]);if(ks.length<3)return;const a=SK.map(k=>t[k]||"-").join(" "),b=ks.map(k=>t[k]).sort().join(" ");
       if(!kx.has(a)){kx.add(a);if(!ex.has(a))ex.set(a,{t,src:[]});ex.get(a).src.push(r.name);}
       if(!kn.has(b)){kn.add(b);if(!near.has(b))near.set(b,{b,src:[]});near.get(b).src.push(r.name);}});});
-  const E=[...ex.values()].filter(x=>x.src.length>=2).sort((a,b)=>b.src.length-a.src.length);
+  const E=[...ex.values()].filter(x=>x.src.length>=3).sort((a,b)=>b.src.length-a.src.length);
   const exB=new Set(E.map(x=>SK.filter(k=>x.t[k]).map(k=>x.t[k]).sort().join(" ")));
-  const N=[...near.values()].filter(x=>x.src.length>=2&&!exB.has(x.b)).sort((a,b)=>b.src.length-a.src.length);
+  const N=[...near.values()].filter(x=>x.src.length>=3&&!exB.has(x.b)).sort((a,b)=>b.src.length-a.src.length);
   return {E,N};}
 function armTable(it,top){const d=it.d,sn=k=>SUITS.find(x=>x[0]===k),{E,N}=armTix(it,top);let wins=0;
   const head=`<tr><th>${ARM_ICO}</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}${d?"<th>במקום</th>":""}</tr>`;
   const res=d?`<tr class="fRes"><td>יצא</td>${SK.map(k=>`<td class="${sn(k)[3]?"r":""}">${d[k]}</td>`).join("")}<td></td></tr>`:"";
   const rows=E.map(x=>{const n=SK.filter(k=>x.t[k]).length,mm=d?SK.filter(k=>x.t[k]&&d[k]===x.t[k]).length:0,win=!!d&&mm===n;if(win)wins++;
     return `<tr class="armR${win?" fWin":""}"><td class="fl xl">${ARM_ICO}<b>×${x.src.length}</b><small>${x.src.join("<br>")}</small></td>${SK.map(k=>x.t[k]?cardTd(x.t[k],k,it.skip,{hit:d&&d[k]===x.t[k]}):`<td class="fe">—</td>`).join("")}${d?`<td class="fm">${win?"✓ ":""}${mm}/${n}</td>`:""}</tr>`;}).join("");
-  const html=`${E.length?`<div class="fTbl"><table dir="ltr">${head}${res}${rows}</table></div>`:`<p class="tplNote">הפעם אין צירוף ש־2 מהן נותנות בדיוק.</p>`}
+  const html=`${E.length?`<div class="fTbl"><table dir="ltr">${head}${res}${rows}</table></div>`:`<p class="tplNote">הפעם אין צירוף ש־3 מהן נותנות בדיוק.</p>`}
   ${N.length?`<p class="tplNote"><b>כמעט:</b> אותם 3 קלפים, בצורות אחרות – ${N.slice(0,8).map(x=>`<b>${x.b}</b> (×${x.src.length})`).join(" · ")}</p>`:""}`;
   return {E,wins,html};}
 function armFormHtml(it){const top=armTop(),A=armTable(it,top);
-  return `${it.d?`<div class="fSum">${A.wins?`<b class="fOk">${A.wins} טפסים תפסו ✓</b>`:"אף טופס לא תפס בהגרלה הזו."}</div>`:""}<p class="tplNote">${ARM_ICO} ארמגדון מ־4 הראשונות בדירוג: ${top.map(r=>`<b>${r.name}</b>`).join(" · ")}. צירוף נכנס אם לפחות 2 מהן נותנות אותו בדיוק.</p>${A.html}`;}
+  return `${it.d?`<div class="fSum">${A.wins?`<b class="fOk">${A.wins} טפסים תפסו ✓</b>`:"אף טופס לא תפס בהגרלה הזו."}</div>`:""}<p class="tplNote">${ARM_ICO} ארמגדון מ־4 הראשונות בדירוג: ${top.map(r=>`<b>${r.name}</b>`).join(" · ")}. צירוף נכנס אם לפחות 3 מהן נותנות אותו בדיוק.</p>${A.html}`;}
 function armHtml(top){const AA=allDraws(),nx=AA[0].n+1,it={skip:0,n:nx,d:null},A=armTable(it,top);
   return `<section class="armBox"><h3 class="ovH armH">${ARM_ICO} ארמגדון · להגרלה <bdi dir="ltr">${nx}</bdi></h3>
-  <p class="tplNote">4 הראשונות בדירוג (${top.map(r=>`<b>${r.name}</b> ${r.hits.length}`).join(" · ")}). כאן נכנסים כל הצירופים שלפחות 2 מהן נותנות <b>בדיוק</b> – אותם קלפים באותן צורות. ×2 / ×3 / ×4 = כמה מהן נתנו אותו. גם ב"בדיקת טפסים" ← 🚀 ארמגדון.</p>
+  <p class="tplNote">4 הראשונות בדירוג (${top.map(r=>`<b>${r.name}</b> ${r.hits.length}`).join(" · ")}). כאן נכנסים רק הצירופים שלפחות 3 מהן נותנות <b>בדיוק</b> – אותם קלפים באותן צורות. ×3 / ×4 = כמה מהן נתנו אותו. גם ב"בדיקת טפסים" ← 🚀 ארמגדון.</p>
   ${A.html}</section>`;}
 function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),sn=k=>SUITS.find(x=>x[0]===k);
   const chip=v=>`<span class="cc" style="background:${CARD_COL[v]};color:${CARD_INK[v]||"#fff"}">${v}</span>`;
@@ -3502,6 +3502,7 @@ document.getElementById("itzPickPage").addEventListener("click",e=>{if(e.target.
 
 // ---- "עדכונים": the floating button with every new feature – what it is, where it is, how it works and how it updates ----
 const UPD=[
+ {id:"arm3",date:"13/12/2026",img:"",title:"🚀 ארמגדון – רק ×3 ומעלה",where:"תפריט ⋮ ← 🚀 ארמגדון, ובדיקת טפסים ← 🚀 ארמגדון.",what:"נשארו רק צירופים ש־3 או 4 מה־4 הראשונות בדירוג נותנות בדיוק. ×2 הוסר.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"armf",date:"13/12/2026",img:"",title:"🚀 ארמגדון בבדיקת טפסים",where:"בדיקת טפסים ← 🚀 ארמגדון. גם ב\"🏆 בדיקת זכיות\".",what:"אפשר לבדוק את ארמגדון על כל הגרלה, כמו כל כפתור אחר.",how:"משתמש ב־4 הראשונות של הדירוג האחרון שנבדק (100 הגרלות)."},
  {id:"arm",date:"13/12/2026",img:"",title:"🚀 ארמגדון",where:"תפריט ⋮ ← 🚀 ארמגדון (בראש דף דירוג השבלונות).",
   what:"המערכת לוקחת את 4 הראשונות בדירוג השבלונות ומכניסה לארמגדון כל צירוף להגרלה הבאה שלפחות 2 מהן נותנות בדיוק – אותם קלפים באותן צורות, עם סמל החללית הצהוב־שחור. בנוסף הוסרו מהמערכת המקומות 21–30 בדירוג: אקסטרה הקלף המנצח, אקסטרה עם רווחים, הקלף המנצח, עוגן + 2 שותפים, שלישיות, שלישיות חמות, אקסטרה טופ צ'אנס 2 וצ'אנס 4, זוגות וחילופי מקומות.",how:"מחושב מחדש אחרי כל הגרלה."},
@@ -3563,7 +3564,7 @@ function openUpd(on){const el=document.getElementById("updPage");el.hidden=!on;f
    <p><b>איפה:</b> ${u.where}</p><p><b>מה זה עושה:</b> ${u.what}</p><p><b>איך מתעדכן:</b> ${u.how}</p>
    ${UPD_GO[u.id]?`<button type="button" class="btn pri updGo" data-g="${u.id}">פתח</button>`:""}</article>`).join("")}</div>`;
   el.scrollTop=0;try{localStorage.setItem("chance-upd",JSON.stringify(UPD.map(u=>u.id)));}catch(e){}updBadge();}
-const UPD_GO={armf:()=>openForms(true),arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
+const UPD_GO={arm3:()=>openRk(true),armf:()=>openForms(true),arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
 function goItz(t){itzOpen=true;itzTab=t;renderItz();const b=document.getElementById("itzBtn");if(b)setTimeout(()=>b.scrollIntoView({block:"start"}),50);}
 document.getElementById("updBtn").addEventListener("click",()=>openUpd(true));
 document.getElementById("updPage").addEventListener("click",e=>{if(e.target.closest("#updClose")){openUpd(false);return;}const g=e.target.closest(".updGo");if(g){openUpd(false);UPD_GO[g.dataset.g]();}});
