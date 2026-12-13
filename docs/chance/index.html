@@ -1363,7 +1363,7 @@ async function refreshDraws(){
   }catch(e){}
 }
 // ---- page version: reload once when a newer version of the site is published ----
-const BUILD="f8000ae545";
+const BUILD="ccb7adcc20";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
@@ -2951,7 +2951,7 @@ function formItz(it){
 // what every other method offered for the draw after DRAWS[skip]: tickets as {suit:card}
 const FMETH=[["itz","התבניות של איציק"],["skz","שבלונות מדלגות"],["pairs","זוגות"],["myp","תבניות"],["tri","שלישיות"],["hot","שלישיות חמות"],["anc","עוגן + 2 שותפים"],["swp","חילופי מקומות"]];
 var formsMethod="itz",_fmCache=new Map(),formsItzSub="top";
-const FITZ=[["skg","🥇 שבלונות מדלגות זהב"],["dia","💎 היהלומים"],["sim","🔔 מצבים דומים"],["tg","⚽ טופ גולים לחיבור"],["pow","👑 שלישיית הכוח"],["gold","תפסי זהב"],["ult","התפסים האולטימטיביים"],["win","הקלף המנצח"],["top","5 החזקות"],["every","כל התבניות"],["stat","סטטיסטיקת שבלונות"],["mix","זוגות בתוך תבניות"],["over","שבלונה על שבלונה"],["free","עם רווחים"],...XTRA.map(([k,,n])=>[k,"אקסטרה "+n]),["xt3","אקסטרה טופ · צ'אנס 3"],["xt4","אקסטרה טופ · צ'אנס 4"],["xt2","אקסטרה טופ · צ'אנס 2"],["xt23","אקסטרה טופ · זוג + שלישי"]];
+const FITZ=[["arm","🚀 ארמגדון"],["skg","🥇 שבלונות מדלגות זהב"],["dia","💎 היהלומים"],["sim","🔔 מצבים דומים"],["tg","⚽ טופ גולים לחיבור"],["pow","👑 שלישיית הכוח"],["gold","תפסי זהב"],["ult","התפסים האולטימטיביים"],["win","הקלף המנצח"],["top","5 החזקות"],["every","כל התבניות"],["stat","סטטיסטיקת שבלונות"],["mix","זוגות בתוך תבניות"],["over","שבלונה על שבלונה"],["free","עם רווחים"],...XTRA.map(([k,,n])=>[k,"אקסטרה "+n]),["xt3","אקסטרה טופ · צ'אנס 3"],["xt4","אקסטרה טופ · צ'אנס 4"],["xt2","אקסטרה טופ · צ'אנס 2"],["xt23","אקסטרה טופ · זוג + שלישי"]];
 // removed on request (ranks 21–30 in "דירוג שבלונות", 13/12/2026): gone from the forms, the wins, the ranking and the menus
 const RK_OFF=new Set(["xwin","xfree","win","xt2","xt4","anc","tri","hot","pairs","swp"]);
 for(const A of [FITZ,FMETH,C3M])for(let i=A.length-1;i>=0;i--)if(RK_OFF.has(A[i][0]))A.splice(i,1);
@@ -3012,6 +3012,7 @@ function formItzSub(it,sub){
   if(sub==="sim")return simHtml(it);
   if(sub==="dia")return diaHtml(it);
   if(sub==="skg")return skgHtml(it);
+  if(sub==="arm")return armFormHtml(it);
   if(sub==="xt3"||sub==="xt4")return xtHtml(it,"c3");if(sub==="xt2"||sub==="xt23")return xtHtml(it,"c2");
   if(sub[0]==="x"&&XTRA.some(x=>x[0]===sub))return xtraHtml(it,sub);
   if(sub==="every")return formItz(it);
@@ -3104,6 +3105,7 @@ function fTix(it,m,sub){
   if(sub==="sim")return simTix(it.skip).map(x=>x.t);
   if(sub==="dia")return diaTix(it.skip).map(x=>x.t);
   if(sub==="skg")return formTickets(it.skip,"skg").map(x=>x.t);
+  if(sub==="arm")return armTix(it,armTop()).E.map(x=>x.t);
   if(sub==="xt3")return xtTop(it.skip).c3.map(x=>x.t);if(sub==="xt4")return xtTop(it.skip).c3.map(x=>x.t4);if(sub==="xt2")return xtTop(it.skip).c2.map(x=>x.t);if(sub==="xt23")return xtTop(it.skip).c2.map(x=>x.t3);
   if(sub[0]==="x"&&XTRA.some(x=>x[0]===sub))return xtraTix(sub,it.skip).map(x=>x.t);
   if(sub==="win")return winTix(it.skip).map(x=>x.t);
@@ -3419,8 +3421,14 @@ function rkStep(tok){if(tok!==_rkTok)return;const el=document.getElementById("rk
   const sy=el.scrollTop;el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;el.scrollTop=sy;if(st.i<N)setTimeout(()=>rkStep(tok),0);}
 // ---- "🚀 ארמגדון": the 4 buttons at the top of the ranking; every ticket for the next draw that at least 2 of them give exactly (same cards in the same suits) ----
 const ARM_ICO='<svg class="armI" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c3.6 2.6 5.4 6.4 5.4 11v4.2H6.6v-4.2c0-4.6 1.8-8.4 5.4-11z" fill="#facc15" stroke="#111" stroke-width="1.2"/><path d="M7 9.5h10M6.7 13h10.6" stroke="#111" stroke-width="2"/><circle cx="12" cy="7" r="1.6" fill="#111"/><path d="M6.6 13.5L3 17.5v3l3.6-2.2zM17.4 13.5l3.6 4v3l-3.6-2.2z" fill="#111"/><path d="M9.5 16.7h5l-1 4.8h-3z" fill="#f59e0b" stroke="#111" stroke-width="1"/></svg>';
-function armHtml(top){const AA=allDraws(),nx=AA[0].n+1,it={skip:0,n:nx,d:null},ex=new Map(),near=new Map();
-  top.forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(0,r.m).map(x=>x.t);}catch(e){}
+// the 4 sources Armageddon uses: the top 4 of the last finished 100-draw ranking (saved on this phone), or the top 4 of 13/12/2026 until one finishes
+const ARM_DEF=["mix","stat","ult","over"];
+function armTop(){let ids=null;try{ids=JSON.parse(localStorage.getItem("armTop")||"null");}catch(e){}
+  const src=rkSrc().filter(r=>r.sub!=="arm"),f=id=>src.find(r=>r.m+"|"+r.sub===id);
+  let T=Array.isArray(ids)?ids.map(f).filter(Boolean):[];if(T.length<4)T=ARM_DEF.map(k=>f("itz|"+k)).filter(Boolean);return T.slice(0,4);}
+function armSave(R){if(rkN!==100)return;try{localStorage.setItem("armTop",JSON.stringify(R.filter(r=>r.sub!=="arm").slice(0,4).map(r=>r.m+"|"+r.sub)));}catch(e){}}
+function armTix(it,top){const ex=new Map(),near=new Map();
+  top.forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(it.skip,r.m).map(x=>x.t);}catch(e){}
     const kx=new Set(),kn=new Set();
     T.forEach(t=>{const ks=SK.filter(k=>t[k]);if(ks.length<3)return;const a=SK.map(k=>t[k]||"-").join(" "),b=ks.map(k=>t[k]).sort().join(" ");
       if(!kx.has(a)){kx.add(a);if(!ex.has(a))ex.set(a,{t,src:[]});ex.get(a).src.push(r.name);}
@@ -3428,12 +3436,21 @@ function armHtml(top){const AA=allDraws(),nx=AA[0].n+1,it={skip:0,n:nx,d:null},e
   const E=[...ex.values()].filter(x=>x.src.length>=2).sort((a,b)=>b.src.length-a.src.length);
   const exB=new Set(E.map(x=>SK.filter(k=>x.t[k]).map(k=>x.t[k]).sort().join(" ")));
   const N=[...near.values()].filter(x=>x.src.length>=2&&!exB.has(x.b)).sort((a,b)=>b.src.length-a.src.length);
-  const head=`<tr><th>${ARM_ICO}</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>`;
-  const rows=E.map(x=>`<tr class="armR"><td class="fl xl">${ARM_ICO}<b>×${x.src.length}</b><small>${x.src.join("<br>")}</small></td>${SK.map(k=>x.t[k]?cardTd(x.t[k],k,0,{}):`<td class="fe">—</td>`).join("")}</tr>`).join("");
+  return {E,N};}
+function armTable(it,top){const d=it.d,sn=k=>SUITS.find(x=>x[0]===k),{E,N}=armTix(it,top);let wins=0;
+  const head=`<tr><th>${ARM_ICO}</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}${d?"<th>במקום</th>":""}</tr>`;
+  const res=d?`<tr class="fRes"><td>יצא</td>${SK.map(k=>`<td class="${sn(k)[3]?"r":""}">${d[k]}</td>`).join("")}<td></td></tr>`:"";
+  const rows=E.map(x=>{const n=SK.filter(k=>x.t[k]).length,mm=d?SK.filter(k=>x.t[k]&&d[k]===x.t[k]).length:0,win=!!d&&mm===n;if(win)wins++;
+    return `<tr class="armR${win?" fWin":""}"><td class="fl xl">${ARM_ICO}<b>×${x.src.length}</b><small>${x.src.join("<br>")}</small></td>${SK.map(k=>x.t[k]?cardTd(x.t[k],k,it.skip,{hit:d&&d[k]===x.t[k]}):`<td class="fe">—</td>`).join("")}${d?`<td class="fm">${win?"✓ ":""}${mm}/${n}</td>`:""}</tr>`;}).join("");
+  const html=`${E.length?`<div class="fTbl"><table dir="ltr">${head}${res}${rows}</table></div>`:`<p class="tplNote">הפעם אין צירוף ש־2 מהן נותנות בדיוק.</p>`}
+  ${N.length?`<p class="tplNote"><b>כמעט:</b> אותם 3 קלפים, בצורות אחרות – ${N.slice(0,8).map(x=>`<b>${x.b}</b> (×${x.src.length})`).join(" · ")}</p>`:""}`;
+  return {E,wins,html};}
+function armFormHtml(it){const top=armTop(),A=armTable(it,top);
+  return `${it.d?`<div class="fSum">${A.wins?`<b class="fOk">${A.wins} טפסים תפסו ✓</b>`:"אף טופס לא תפס בהגרלה הזו."}</div>`:""}<p class="tplNote">${ARM_ICO} ארמגדון מ־4 הראשונות בדירוג: ${top.map(r=>`<b>${r.name}</b>`).join(" · ")}. צירוף נכנס אם לפחות 2 מהן נותנות אותו בדיוק.</p>${A.html}`;}
+function armHtml(top){const AA=allDraws(),nx=AA[0].n+1,it={skip:0,n:nx,d:null},A=armTable(it,top);
   return `<section class="armBox"><h3 class="ovH armH">${ARM_ICO} ארמגדון · להגרלה <bdi dir="ltr">${nx}</bdi></h3>
-  <p class="tplNote">4 הראשונות בדירוג (${top.map(r=>`<b>${r.name}</b> ${r.hits.length}`).join(" · ")}). כאן נכנסים כל הצירופים שלפחות 2 מהן נותנות <b>בדיוק</b> – אותם קלפים באותן צורות. ×2 / ×3 / ×4 = כמה מהן נתנו אותו.</p>
-  ${E.length?`<div class="fTbl"><table dir="ltr">${head}${rows}</table></div>`:`<p class="tplNote">הפעם אין צירוף ש־2 מהן נותנות בדיוק.</p>`}
-  ${N.length?`<p class="tplNote"><b>כמעט:</b> אותם 3 קלפים, בצורות אחרות – ${N.slice(0,8).map(x=>`<b>${x.b}</b> (×${x.src.length})`).join(" · ")}</p>`:""}</section>`;}
+  <p class="tplNote">4 הראשונות בדירוג (${top.map(r=>`<b>${r.name}</b> ${r.hits.length}`).join(" · ")}). כאן נכנסים כל הצירופים שלפחות 2 מהן נותנות <b>בדיוק</b> – אותם קלפים באותן צורות. ×2 / ×3 / ×4 = כמה מהן נתנו אותו. גם ב"בדיקת טפסים" ← 🚀 ארמגדון.</p>
+  ${A.html}</section>`;}
 function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),sn=k=>SUITS.find(x=>x[0]===k);
   const chip=v=>`<span class="cc" style="background:${CARD_COL[v]};color:${CARD_INK[v]||"#fff"}">${v}</span>`;
   const dt=x=>{const v=(x.date||dateOfN(x.n)||"").split("-").reverse().slice(0,2).join("/");return v;};
@@ -3443,7 +3460,7 @@ function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),s
   return `<div class="fHead"><button type="button" class="fBack" id="rkClose" aria-label="חזרה לאתר">→ חזרה</button><h2>דירוג שבלונות</h2></div>
   <div class="itzTabs cdTabs">${[50,100,200].map(n=>`<button type="button" class="cdN rkN${rkN===n?" on":""}" data-n="${n}">${n} הגרלות</button>`).join("")}</div>
   <p class="tplNote">כל הכפתורים באתר, מהכי הרבה פגיעות להכי מעט, ב־${N} ההגרלות האחרונות. פגיעה = טופס שכל הקלפים שלו יצאו בדיוק בצורות שלו (צ'אנס 3). לחיצה על שורה פותחת את ההגרלות שבהן היא פגעה, מהחדשה לישנה.${st.i<N?` <b>בודק… ${st.i} מתוך ${N}</b>`:""}</p>
-  ${st.i>=N?(()=>{try{return armHtml(R.slice(0,4));}catch(e){return "";}})():`<p class="tplNote">${ARM_ICO} ארמגדון ייבנה כשהדירוג יסתיים…</p>`}
+  ${st.i>=N?(()=>{try{const T=R.filter(r=>r.sub!=="arm");armSave(T);return armHtml(T.slice(0,4));}catch(e){return "";}})():`<p class="tplNote">${ARM_ICO} ארמגדון ייבנה כשהדירוג יסתיים…</p>`}
   <div class="rkList">${R.map((r,j)=>{const id=r.m+"|"+r.sub,op=rkOpen===id;return `<div class="rkR${op?" on":""}"><button type="button" class="rkB" data-id="${id}"><b class="rkP">${j+1}</b><span>${r.name}</span><b class="rkC">${r.hits.length}</b><small>פעמים</small><i>${op?"▴":"▾"}</i></button>${op?(r.hits.length?list(r):`<p class="tplNote">לא פגעה ב־${N} ההגרלות.</p>`):""}</div>`;}).join("")}</div>`;}
 function openRk(on){const el=document.getElementById("rkPage");el.hidden=!on;fOpenSync();if(!on)return;el.scrollTop=0;
   if(!HIST||!HDATES){el.innerHTML='<p class="tplNote" style="padding:16px">טוען את כל ההיסטוריה…</p>';Promise.all([loadHist(),loadHDates()]).then(()=>openRk(true));return;}rkStep(++_rkTok);}
@@ -3500,6 +3517,7 @@ document.getElementById("itzPickPage").addEventListener("click",e=>{if(e.target.
 
 // ---- "עדכונים": the floating button with every new feature – what it is, where it is, how it works and how it updates ----
 const UPD=[
+ {id:"armf",date:"13/12/2026",img:"",title:"🚀 ארמגדון בבדיקת טפסים",where:"בדיקת טפסים ← 🚀 ארמגדון. גם ב\"🏆 בדיקת זכיות\".",what:"אפשר לבדוק את ארמגדון על כל הגרלה, כמו כל כפתור אחר.",how:"משתמש ב־4 הראשונות של הדירוג האחרון שנבדק (100 הגרלות)."},
  {id:"arm",date:"13/12/2026",img:"",title:"🚀 ארמגדון",where:"תפריט ⋮ ← 🚀 ארמגדון (בראש דף דירוג השבלונות).",
   what:"המערכת לוקחת את 4 הראשונות בדירוג השבלונות ומכניסה לארמגדון כל צירוף להגרלה הבאה שלפחות 2 מהן נותנות בדיוק – אותם קלפים באותן צורות, עם סמל החללית הצהוב־שחור. בנוסף הוסרו מהמערכת המקומות 21–30 בדירוג: אקסטרה הקלף המנצח, אקסטרה עם רווחים, הקלף המנצח, עוגן + 2 שותפים, שלישיות, שלישיות חמות, אקסטרה טופ צ'אנס 2 וצ'אנס 4, זוגות וחילופי מקומות.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"skgv",date:"13/12/2026",img:"",title:"🥇 שבלונות מדלגות זהב – גם במראה והפוך",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🥇 שבלונות מדלגות זהב.",
@@ -3560,7 +3578,7 @@ function openUpd(on){const el=document.getElementById("updPage");el.hidden=!on;f
    <p><b>איפה:</b> ${u.where}</p><p><b>מה זה עושה:</b> ${u.what}</p><p><b>איך מתעדכן:</b> ${u.how}</p>
    ${UPD_GO[u.id]?`<button type="button" class="btn pri updGo" data-g="${u.id}">פתח</button>`:""}</article>`).join("")}</div>`;
   el.scrollTop=0;try{localStorage.setItem("chance-upd",JSON.stringify(UPD.map(u=>u.id)));}catch(e){}updBadge();}
-const UPD_GO={arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
+const UPD_GO={armf:()=>openForms(true),arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
 function goItz(t){itzOpen=true;itzTab=t;renderItz();const b=document.getElementById("itzBtn");if(b)setTimeout(()=>b.scrollIntoView({block:"start"}),50);}
 document.getElementById("updBtn").addEventListener("click",()=>openUpd(true));
 document.getElementById("updPage").addEventListener("click",e=>{if(e.target.closest("#updClose")){openUpd(false);return;}const g=e.target.closest(".updGo");if(g){openUpd(false);UPD_GO[g.dataset.g]();}});
