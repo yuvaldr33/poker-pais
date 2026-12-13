@@ -323,6 +323,7 @@ table td.rnC,table th.rnH{padding:2px 2px!important;font-size:.68rem;font-weight
 .xtW3>td{background:rgba(245,158,11,.14)!important}.xt4 .cc{outline:3px dashed #f59e0b;outline-offset:2px}.xtraH{margin-top:18px;padding:8px 12px;border-radius:12px;background:rgba(245,158,11,.14);border:2px solid #f59e0b}.strBan{display:block;width:100%;margin:6px 0;padding:10px;border-radius:12px;border:2px solid #f59e0b;background:rgba(245,158,11,.14);color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .skG{text-align:center;vertical-align:middle}.skG b{display:block;font-size:.8rem;margin-bottom:2px}.fTbl td.skO{max-width:none;text-align:center;line-height:1.25}.skO b,.skO small{display:block}.skO small{font-weight:400}
 .skG small{display:block;font-size:.68rem;font-weight:400;line-height:1.3}.skO .skH{font-size:.66rem;color:var(--mut,#64748b);margin-top:2px}.skC{white-space:nowrap}
+.armI{vertical-align:middle;flex:none}.armH{display:flex;align-items:center;gap:6px}.armR td.xl{text-align:center}.armR td.xl b,.armR td.xl small{display:block}.armR td.xl small{font-size:.66rem;font-weight:400}.armBox{border:2px solid #facc15;border-radius:12px;padding:8px;margin:8px 0;background:linear-gradient(90deg,rgba(250,204,21,.12),transparent)}
 .skL{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:1.25}.skL small{font-size:.95em}
 .tkHbs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}.tkHb{padding:4px 10px;font-size:.85rem}.tkHb small{opacity:.75}
 .crC{display:block;font-size:.62em;font-weight:600;line-height:1.1;opacity:.85;color:var(--ink,inherit)}
@@ -518,7 +519,7 @@ button.tk .lb u{color:var(--felt);text-decoration:none;font-weight:700}
     <div class="top"><h2>ניתוח לפני ההגרלה</h2><span class="sub" id="preFor"></span></div>
     <p class="sub" id="preWhy"></p>
     <div class="pairbig" id="prePair"></div>
-    <div class="tplBar tplScroll"><button class="btn pri" type="button" id="futBtn" aria-pressed="false">תוצאות להגרלה עתידית ▾</button><button class="btn pri" type="button" id="itzBtn" aria-pressed="false">התבניות של איציק ▾</button><button class="btn pri" type="button" id="skpBtn" aria-pressed="false">שבלונות מדלגות ▾</button><button class="btn pri" type="button" id="mypBtn" aria-pressed="false">תבניות ▾</button><button class="btn" type="button" id="triBtn" aria-pressed="false">שלישיות ▾</button><button class="btn" type="button" id="hotBtn" aria-pressed="false">שלישיות חמות להגרלה הבאה ▾</button><button class="btn" type="button" id="ancBtn" aria-pressed="false">עוגן + 2 שותפים ▾</button><button class="btn" type="button" id="swpBtn" aria-pressed="false">חילופי מקומות ▾</button></div>
+    <div class="tplBar tplScroll"><button class="btn pri" type="button" id="futBtn" aria-pressed="false">תוצאות להגרלה עתידית ▾</button><button class="btn pri" type="button" id="itzBtn" aria-pressed="false">התבניות של איציק ▾</button><button class="btn pri" type="button" id="skpBtn" aria-pressed="false">שבלונות מדלגות ▾</button><button class="btn pri" type="button" id="mypBtn" aria-pressed="false">תבניות ▾</button><button class="btn" type="button" id="triBtn" aria-pressed="false" hidden>שלישיות ▾</button><button class="btn" type="button" id="hotBtn" aria-pressed="false" hidden>שלישיות חמות להגרלה הבאה ▾</button><button class="btn" type="button" id="ancBtn" aria-pressed="false" hidden>עוגן + 2 שותפים ▾</button><button class="btn" type="button" id="swpBtn" aria-pressed="false" hidden>חילופי מקומות ▾</button></div>
     <p class="tplNote">שלישיות שמיועדות לבוא, לפי 200 ההגרלות האחרונות</p>
     <div id="futPanel" class="c3" hidden></div>
     <div id="itzPanel" class="c3" hidden></div>
@@ -1362,7 +1363,7 @@ async function refreshDraws(){
   }catch(e){}
 }
 // ---- page version: reload once when a newer version of the site is published ----
-const BUILD="ca19c21cb3";
+const BUILD="f8000ae545";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
@@ -2614,7 +2615,7 @@ function renderItz(){
   bt.textContent="התבניות של איציק"+(itzOpen?" ▴":" ▾");bt.classList.toggle("on",itzOpen);bt.setAttribute("aria-pressed",itzOpen);el.hidden=!itzOpen;if(!itzOpen)return;
   if(!HIST){el.innerHTML='<p class="tplNote">טוען את כל ההיסטוריה…</p>';loadHist().then(()=>{if(itzOpen)renderItz();});return;}
   const R=itzCalc();const nx=R.last.n+1;
-  const tabs=[["skg","🥇 שבלונות מדלגות זהב"],["sim","🔔 מצבים דומים + 💎 היהלומים"],["tg","⚽ טופ גולים לחיבור"],["xtop","🏆 אקסטרה טופ"],["str","🔥 מד החוזק"],["pow","👑 שלישיית הכוח"],["gold","תפסי זהב"],["ult","התפסים האולטימטיביים"],["top","5 החזקות"],["every","כל התבניות"],["stat","סטטיסטיקת שבלונות"],["mix","זוגות בתוך תבניות"],["over","שבלונה על שבלונה"],["free","עם רווחים"],["win","הקלף המנצח"],["pairs","הזוגות של איציק"],["pic","תמונה"],["track","מעקב"],["all","דירוג"],["cards","הקלפים שחזרו"]];
+  const tabs=[["skg","🥇 שבלונות מדלגות זהב"],["sim","🔔 מצבים דומים + 💎 היהלומים"],["tg","⚽ טופ גולים לחיבור"],["xtop","🏆 אקסטרה טופ"],["str","🔥 מד החוזק"],["pow","👑 שלישיית הכוח"],["gold","תפסי זהב"],["ult","התפסים האולטימטיביים"],["top","5 החזקות"],["every","כל התבניות"],["stat","סטטיסטיקת שבלונות"],["mix","זוגות בתוך תבניות"],["over","שבלונה על שבלונה"],["free","עם רווחים"],["pairs","הזוגות של איציק"],["pic","תמונה"],["track","מעקב"],["all","דירוג"],["cards","הקלפים שחזרו"]];
   let body="";
   if(itzTab==="top"){
     body=`<p class="tplNote">להגרלה <b>${nx}</b>, לפי ההגרלות ${R.last.n} (שורה עליונה בשבלונה) ו־${R.prev.n} (שורה תחתונה). אחרי כל הגרלה המערכת בודקת מחדש את כל 12 השיטות: כמה כל אחת חזקה בכלל, וכמה היא פגעה בעבר עם הקלפים המדויקים שהיא מביאה עכשיו. 5 המתאימות ביותר להגרלה הזו נכנסות לכאן, גם אם בדירוג הכללי הן במקום 7 או 8. כל שורה היא טופס צ'אנס 3: הקלפים במקומות שבהם השבלונה נחתה הכי הרבה ב־5,000 ההגרלות האחרונות.</p>
@@ -2951,6 +2952,9 @@ function formItz(it){
 const FMETH=[["itz","התבניות של איציק"],["skz","שבלונות מדלגות"],["pairs","זוגות"],["myp","תבניות"],["tri","שלישיות"],["hot","שלישיות חמות"],["anc","עוגן + 2 שותפים"],["swp","חילופי מקומות"]];
 var formsMethod="itz",_fmCache=new Map(),formsItzSub="top";
 const FITZ=[["skg","🥇 שבלונות מדלגות זהב"],["dia","💎 היהלומים"],["sim","🔔 מצבים דומים"],["tg","⚽ טופ גולים לחיבור"],["pow","👑 שלישיית הכוח"],["gold","תפסי זהב"],["ult","התפסים האולטימטיביים"],["win","הקלף המנצח"],["top","5 החזקות"],["every","כל התבניות"],["stat","סטטיסטיקת שבלונות"],["mix","זוגות בתוך תבניות"],["over","שבלונה על שבלונה"],["free","עם רווחים"],...XTRA.map(([k,,n])=>[k,"אקסטרה "+n]),["xt3","אקסטרה טופ · צ'אנס 3"],["xt4","אקסטרה טופ · צ'אנס 4"],["xt2","אקסטרה טופ · צ'אנס 2"],["xt23","אקסטרה טופ · זוג + שלישי"]];
+// removed on request (ranks 21–30 in "דירוג שבלונות", 13/12/2026): gone from the forms, the wins, the ranking and the menus
+const RK_OFF=new Set(["xwin","xfree","win","xt2","xt4","anc","tri","hot","pairs","swp"]);
+for(const A of [FITZ,FMETH,C3M])for(let i=A.length-1;i>=0;i--)if(RK_OFF.has(A[i][0]))A.splice(i,1);
 // "שבלונה על שבלונה": the 15 strongest Chance 3 tickets (5 החזקות) laid on the 15 strongest Chance 2 tickets (זוגות), place on place.
 // A Chance 2 ticket + one card of a Chance 3 ticket on a free suit, or 2 cards of a Chance 3 ticket + one card of a Chance 2 ticket – the cards keep their suits.
 // Ranked by how many overlays give the same ticket; the 30 strongest are shown.
@@ -3413,6 +3417,23 @@ function rkStep(tok){if(tok!==_rkTok)return;const el=document.getElementById("rk
     st.rows.forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(i+1,r.m).map(x=>x.t);}catch(e){}
       const w=T.filter(t=>{const ks=SK.filter(k=>t[k]);return ks.length>=3&&ks.every(k=>d[k]===t[k]);});if(w.length)r.hits.push({i,d,w});});st.i++;}
   const sy=el.scrollTop;el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;el.scrollTop=sy;if(st.i<N)setTimeout(()=>rkStep(tok),0);}
+// ---- "🚀 ארמגדון": the 4 buttons at the top of the ranking; every ticket for the next draw that at least 2 of them give exactly (same cards in the same suits) ----
+const ARM_ICO='<svg class="armI" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c3.6 2.6 5.4 6.4 5.4 11v4.2H6.6v-4.2c0-4.6 1.8-8.4 5.4-11z" fill="#facc15" stroke="#111" stroke-width="1.2"/><path d="M7 9.5h10M6.7 13h10.6" stroke="#111" stroke-width="2"/><circle cx="12" cy="7" r="1.6" fill="#111"/><path d="M6.6 13.5L3 17.5v3l3.6-2.2zM17.4 13.5l3.6 4v3l-3.6-2.2z" fill="#111"/><path d="M9.5 16.7h5l-1 4.8h-3z" fill="#f59e0b" stroke="#111" stroke-width="1"/></svg>';
+function armHtml(top){const AA=allDraws(),nx=AA[0].n+1,it={skip:0,n:nx,d:null},ex=new Map(),near=new Map();
+  top.forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(0,r.m).map(x=>x.t);}catch(e){}
+    const kx=new Set(),kn=new Set();
+    T.forEach(t=>{const ks=SK.filter(k=>t[k]);if(ks.length<3)return;const a=SK.map(k=>t[k]||"-").join(" "),b=ks.map(k=>t[k]).sort().join(" ");
+      if(!kx.has(a)){kx.add(a);if(!ex.has(a))ex.set(a,{t,src:[]});ex.get(a).src.push(r.name);}
+      if(!kn.has(b)){kn.add(b);if(!near.has(b))near.set(b,{b,src:[]});near.get(b).src.push(r.name);}});});
+  const E=[...ex.values()].filter(x=>x.src.length>=2).sort((a,b)=>b.src.length-a.src.length);
+  const exB=new Set(E.map(x=>SK.filter(k=>x.t[k]).map(k=>x.t[k]).sort().join(" ")));
+  const N=[...near.values()].filter(x=>x.src.length>=2&&!exB.has(x.b)).sort((a,b)=>b.src.length-a.src.length);
+  const head=`<tr><th>${ARM_ICO}</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>`;
+  const rows=E.map(x=>`<tr class="armR"><td class="fl xl">${ARM_ICO}<b>×${x.src.length}</b><small>${x.src.join("<br>")}</small></td>${SK.map(k=>x.t[k]?cardTd(x.t[k],k,0,{}):`<td class="fe">—</td>`).join("")}</tr>`).join("");
+  return `<section class="armBox"><h3 class="ovH armH">${ARM_ICO} ארמגדון · להגרלה <bdi dir="ltr">${nx}</bdi></h3>
+  <p class="tplNote">4 הראשונות בדירוג (${top.map(r=>`<b>${r.name}</b> ${r.hits.length}`).join(" · ")}). כאן נכנסים כל הצירופים שלפחות 2 מהן נותנות <b>בדיוק</b> – אותם קלפים באותן צורות. ×2 / ×3 / ×4 = כמה מהן נתנו אותו.</p>
+  ${E.length?`<div class="fTbl"><table dir="ltr">${head}${rows}</table></div>`:`<p class="tplNote">הפעם אין צירוף ש־2 מהן נותנות בדיוק.</p>`}
+  ${N.length?`<p class="tplNote"><b>כמעט:</b> אותם 3 קלפים, בצורות אחרות – ${N.slice(0,8).map(x=>`<b>${x.b}</b> (×${x.src.length})`).join(" · ")}</p>`:""}</section>`;}
 function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),sn=k=>SUITS.find(x=>x[0]===k);
   const chip=v=>`<span class="cc" style="background:${CARD_COL[v]};color:${CARD_INK[v]||"#fff"}">${v}</span>`;
   const dt=x=>{const v=(x.date||dateOfN(x.n)||"").split("-").reverse().slice(0,2).join("/");return v;};
@@ -3422,6 +3443,7 @@ function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),s
   return `<div class="fHead"><button type="button" class="fBack" id="rkClose" aria-label="חזרה לאתר">→ חזרה</button><h2>דירוג שבלונות</h2></div>
   <div class="itzTabs cdTabs">${[50,100,200].map(n=>`<button type="button" class="cdN rkN${rkN===n?" on":""}" data-n="${n}">${n} הגרלות</button>`).join("")}</div>
   <p class="tplNote">כל הכפתורים באתר, מהכי הרבה פגיעות להכי מעט, ב־${N} ההגרלות האחרונות. פגיעה = טופס שכל הקלפים שלו יצאו בדיוק בצורות שלו (צ'אנס 3). לחיצה על שורה פותחת את ההגרלות שבהן היא פגעה, מהחדשה לישנה.${st.i<N?` <b>בודק… ${st.i} מתוך ${N}</b>`:""}</p>
+  ${st.i>=N?(()=>{try{return armHtml(R.slice(0,4));}catch(e){return "";}})():`<p class="tplNote">${ARM_ICO} ארמגדון ייבנה כשהדירוג יסתיים…</p>`}
   <div class="rkList">${R.map((r,j)=>{const id=r.m+"|"+r.sub,op=rkOpen===id;return `<div class="rkR${op?" on":""}"><button type="button" class="rkB" data-id="${id}"><b class="rkP">${j+1}</b><span>${r.name}</span><b class="rkC">${r.hits.length}</b><small>פעמים</small><i>${op?"▴":"▾"}</i></button>${op?(r.hits.length?list(r):`<p class="tplNote">לא פגעה ב־${N} ההגרלות.</p>`):""}</div>`;}).join("")}</div>`;}
 function openRk(on){const el=document.getElementById("rkPage");el.hidden=!on;fOpenSync();if(!on)return;el.scrollTop=0;
   if(!HIST||!HDATES){el.innerHTML='<p class="tplNote" style="padding:16px">טוען את כל ההיסטוריה…</p>';Promise.all([loadHist(),loadHDates()]).then(()=>openRk(true));return;}rkStep(++_rkTok);}
@@ -3468,7 +3490,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".srcBtn");if(!b)
 
 // ---- "בחירת תבנית": one big button in the Itzik panel opens a page with every Itzik table, in groups ----
 const ITZ_GROUPS=[["⭐ החדשים",[["skg","🥇 שבלונות מדלגות זהב","4 הציורים החדשים של איציק בכל המקומות + ההופעות שלהם, ו־🤖 מה ה־AI מצא ב־4 ההגרלות האחרונות"],["sim","🔔 מצבים דומים + 💎 היהלומים","10 יהלומים, מתי 2 ההגרלות האחרונות כבר הופיעו ואילו תבניות תפסו אחריהן – עם התראה"],["tg","⚽ טופ גולים לחיבור","20 טפסים מהגולים של 3 ההגרלות האחרונות, עם הסבר לכל שינוי"],["xtop","🏆 אקסטרה טופ","15 צירופים מכל האקסטרות + הקלף הרביעי, וצ'אנס 2"],["str","🔥 מד החוזק","כל טופס באחוזים לפי 10,000 הגרלות, והתראות"],["pow","👑 שלישיית הכוח","3 הקלפים החזקים מ־4 ההגרלות האחרונות"],["gold","🥇 תפסי זהב","5 התבניות החזקות ב־500 הגרלות – עד 20 טפסים"]]],
-  ["🎯 טפסים להגרלה הבאה",[["ult","התפסים האולטימטיביים","רצפים שכל הכפתורים נותנים 5 פעמים ומעלה"],["top","5 החזקות","5 התבניות שפגעו הכי הרבה, + אקסטרה"],["every","כל התבניות","כל 18 התבניות, מכל נקודת התחלה"],["stat","סטטיסטיקת שבלונות","שלישיות שכמה תבניות נותנות, + אקסטרה"],["mix","זוגות בתוך תבניות","זוג חזק + הקלף השלישי מהתבנית"],["over","שבלונה על שבלונה","צ'אנס 3 על צ'אנס 2, + אקסטרה"],["free","עם רווחים","הצורות שבהן התבנית נחתה הכי הרבה, + אקסטרה"],["win","הקלף המנצח","הקלף הרביעי שהשלים תבניות, + אקסטרה"]]],
+  ["🎯 טפסים להגרלה הבאה",[["ult","התפסים האולטימטיביים","רצפים שכל הכפתורים נותנים 5 פעמים ומעלה"],["top","5 החזקות","5 התבניות שפגעו הכי הרבה, + אקסטרה"],["every","כל התבניות","כל 18 התבניות, מכל נקודת התחלה"],["stat","סטטיסטיקת שבלונות","שלישיות שכמה תבניות נותנות, + אקסטרה"],["mix","זוגות בתוך תבניות","זוג חזק + הקלף השלישי מהתבנית"],["over","שבלונה על שבלונה","צ'אנס 3 על צ'אנס 2, + אקסטרה"],["free","עם רווחים","הצורות שבהן התבנית נחתה הכי הרבה, + אקסטרה"],]],
   ["📊 ניתוח ומעקב",[["pairs","הזוגות של איציק","11 הזוגות – כמה חזרו בהגרלה הבאה"],["pic","תמונה","דף השבלונות של איציק"],["track","מעקב","איך כל תבנית פגעה לאורך זמן"],["all","דירוג","דירוג כל התבניות"],["cards","הקלפים שחזרו","אילו קלפים חזרו מההגרלה הקודמת"]]]];
 function openItzPick(on){const el=document.getElementById("itzPickPage");el.hidden=!on;fOpenSync();if(!on)return;
   el.innerHTML=`<div class="fWrap"><div class="fHead"><button type="button" class="fBack" id="itzPickClose" aria-label="חזרה">→ חזרה</button><h2>בחירת תבנית</h2></div>
@@ -3478,6 +3500,8 @@ document.getElementById("itzPickPage").addEventListener("click",e=>{if(e.target.
 
 // ---- "עדכונים": the floating button with every new feature – what it is, where it is, how it works and how it updates ----
 const UPD=[
+ {id:"arm",date:"13/12/2026",img:"",title:"🚀 ארמגדון",where:"תפריט ⋮ ← 🚀 ארמגדון (בראש דף דירוג השבלונות).",
+  what:"המערכת לוקחת את 4 הראשונות בדירוג השבלונות ומכניסה לארמגדון כל צירוף להגרלה הבאה שלפחות 2 מהן נותנות בדיוק – אותם קלפים באותן צורות, עם סמל החללית הצהוב־שחור. בנוסף הוסרו מהמערכת המקומות 21–30 בדירוג: אקסטרה הקלף המנצח, אקסטרה עם רווחים, הקלף המנצח, עוגן + 2 שותפים, שלישיות, שלישיות חמות, אקסטרה טופ צ'אנס 2 וצ'אנס 4, זוגות וחילופי מקומות.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"skgv",date:"13/12/2026",img:"",title:"🥇 שבלונות מדלגות זהב – גם במראה והפוך",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🥇 שבלונות מדלגות זהב.",
   what:"כל ציור מופיע עכשיו גם במראה (מצד ימין, לא רק משמאל) וגם הפוך (מתחיל מההגרלה הישנה ולא מהאחרונה), בכל המקומות האפשריים, עם ההופעות של כל אחד.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"skg",date:"11/12/2026",img:"",title:"🥇 שבלונות מדלגות זהב + 🤖 מה ה־AI מצא",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🥇 שבלונות מדלגות זהב. גם ב\"בדיקת טפסים\" וב\"🏆 בדיקת זכיות\".",
@@ -3536,7 +3560,7 @@ function openUpd(on){const el=document.getElementById("updPage");el.hidden=!on;f
    <p><b>איפה:</b> ${u.where}</p><p><b>מה זה עושה:</b> ${u.what}</p><p><b>איך מתעדכן:</b> ${u.how}</p>
    ${UPD_GO[u.id]?`<button type="button" class="btn pri updGo" data-g="${u.id}">פתח</button>`:""}</article>`).join("")}</div>`;
   el.scrollTop=0;try{localStorage.setItem("chance-upd",JSON.stringify(UPD.map(u=>u.id)));}catch(e){}updBadge();}
-const UPD_GO={skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
+const UPD_GO={arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
 function goItz(t){itzOpen=true;itzTab=t;renderItz();const b=document.getElementById("itzBtn");if(b)setTimeout(()=>b.scrollIntoView({block:"start"}),50);}
 document.getElementById("updBtn").addEventListener("click",()=>openUpd(true));
 document.getElementById("updPage").addEventListener("click",e=>{if(e.target.closest("#updClose")){openUpd(false);return;}const g=e.target.closest(".updGo");if(g){openUpd(false);UPD_GO[g.dataset.g]();}});
@@ -3609,6 +3633,7 @@ function numberTables(root){(root||document).querySelectorAll("table").forEach(t
     ["🎯 מעקב תבניות",()=>{openTk(true);return null;}],
     ["🔔 קבלת התראות",()=>document.getElementById("ntfBox")],
     ["🏅 דירוג שבלונות",()=>{openRk(true);return null;}],
+    ["🚀 ארמגדון",()=>{openRk(true);return null;}],
     ["🏆 בדיקת זכיות",()=>{openWn(true);return null;}],
     ["🥇 תפסי זהב",()=>{itzOpen=true;itzTab="gold";renderItz();return document.getElementById("itzBtn");}],
     ["📊 סטטיסטיקה אישית",()=>{openMy(true);return null;}],
