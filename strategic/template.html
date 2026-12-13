@@ -2731,9 +2731,13 @@ document.getElementById("skpBtn").addEventListener("click",()=>{skpOpen=!skpOpen
 // drawing 1 spans 3 draws × 2 suits; drawings 2–4 take the same 3 cells (2 sides of the newest draw + the middle of the one before) in a different order.
 const SKG_D=[[[1,1],[2,0],[3,1]],[[1,0],[2,1],[1,2]],[[1,2],[1,0],[2,1]],[[1,0],[1,2],[2,1]]];
 const SKG=[],SKG_NM={},SKG_G=[];
-SKG_D.forEach((p,i)=>{const w=Math.max(...p.map(x=>x[1]))+1,st=SKG.length;
-  for(let b=0;b+w<=4;b++){SKG.push(p.map(([r,c])=>[r,c+b]));SKG_NM[SKG.length]=`ציור ${i+1} · ${SKP_NM[SK[b]]}–${SKP_NM[SK[b+w-1]]}`;}
-  SKG_G.push([i+1,st,SKG.length-st]);});
+// every drawing also as a mirror (right↔left) and upside down (rows flipped: starts from the older draw), each in every column span; a variant that takes the same cells as an earlier one of the same drawing is left out
+const SKG_V=["רגיל","מראה","הפוך","מראה + הפוך"];
+SKG_D.forEach((p0,i)=>{const w=Math.max(...p0.map(x=>x[1]))+1,R=Math.max(...p0.map(x=>x[0])),seen=new Set();
+  SKG_V.forEach((vn,v)=>{const p=p0.map(([r,c])=>[v&2?R+1-r:r,v&1?w-1-c:c]);const key=p.map(x=>x.join(",")).sort().join("|");if(seen.has(key))return;seen.add(key);
+    const st=SKG.length;
+    for(let b=0;b+w<=4;b++){SKG.push(p.map(([r,c])=>[r,c+b]));SKG_NM[SKG.length]=`ציור ${i+1} ${vn} · ${SKP_NM[SK[b]]}–${SKP_NM[SK[b+w-1]]}`;}
+    SKG_G.push([`ציור ${i+1}<small>${vn}</small>`,st,SKG.length-st]);});});
 // "🤖 מה ה־AI מצא": out of the 548 ways to take 3 cells from the 16 cells of the last 4 draws (Itzik's 18 shapes left out),
 // the 6 whose 3 cards came out together in the next draw most often over all ~49,700 draws in the history
 const AIP=[[[1,0],[1,1],[4,2]],[[1,3],[2,2],[3,1]],[[1,0],[4,2],[4,3]],[[1,0],[1,3],[4,1]],[[1,1],[1,2],[3,3]],[[2,2],[3,0],[4,1]]];
@@ -2753,12 +2757,12 @@ function skgTable(it,L,groups,svgOf){const d=it.d,sn=k=>SUITS.find(x=>x[0]===k);
   const res=d?`<tr class="fRes"><td colspan="2">יצא</td>${SK.map(k=>`<td class="${sn(k)[3]?"r":""}">${d[k]}</td>`).join("")}<td></td></tr>`:"";
   return {wins:R.wins,html:`<div class="fTbl"><table dir="ltr">${head}${res}${R.body}</table></div>`};}
 function skgHtml(it){const d=it.d,base=allDraws().slice(it.skip);if(!base[4])return `<p class="tplNote">אין מספיק הגרלות.</p>`;
-  const L=skgTix(base);it._g=L;const A=skgTable(it,L,SKG_G.map(([i,st,c])=>[`ציור ${i}`,st,c]),st=>skpSvg(SKG[st]));
+  const L=skgTix(base);it._g=L;const A=skgTable(it,L,SKG_G,st=>skpSvg(SKG[st]));
   const P=aipTix(base);const B=skgTable(it,P,AIP.map((p,i)=>[`AI ${i+1}<small>${AIP_ALL[i][0]}<br>${AIP_ALL[i][1]}</small>`,i,1]),st=>skpSvg(AIP[st]));
   const w=A.wins+B.wins;
   return `${d?`<div class="fSum">${w?`<b class="fOk">${w} טפסים תפסו ✓</b>`:"אף טופס לא תפס בהגרלה הזו."} עיגול = קלף נכון בצורה הנכונה.</div>`:""}
-  <h3 class="ovH">🥇 4 הציורים של איציק · ${L.length} טפסים</h3>
-  <p class="tplNote">בשרטוט: שורה עליונה = ההגרלה האחרונה, שורה שנייה = זו שלפניה, שלישית = 2 אחורה. העמודות משמאל לימין: עלה, לב, יהלום, תלתן. נקודה ירוקה = התחלה. כל ציור מונח בכל המקומות האפשריים (ציור 1 – 3 מקומות, ציורים 2–4 – 2 מקומות). <b>ציורים 2, 3 ו־4 לוקחים את אותם 3 קלפים</b> (2 הקצוות של האחרונה + האמצע של זו שלפניה) רק בסדר אחר, אז הם פוגעים באותן הגרלות ונותנים אותו טופס.</p>
+  <h3 class="ovH">🥇 4 הציורים של איציק + מראה והפוך · ${L.length} טפסים</h3>
+  <p class="tplNote">בשרטוט: שורה עליונה = ההגרלה האחרונה, שורה שנייה = זו שלפניה, שלישית = 2 אחורה. העמודות משמאל לימין: עלה, לב, יהלום, תלתן. נקודה ירוקה = התחלה. כל ציור מופיע רגיל, במראה (ימין↔שמאל) והפוך (מלמטה למעלה – מתחיל מההגרלה הישנה), וכל אחד מונח בכל המקומות האפשריים. כשהמראה או ההפוך יוצאים בדיוק אותם קלפים כמו הרגיל (למשל ציור 1 הפוך = ציור 1), הם לא מופיעים פעמיים. <b>ציורים 2, 3 ו־4 לוקחים את אותם 3 קלפים</b> (2 הקצוות של האחרונה + האמצע של זו שלפניה) רק בסדר אחר, אז הם פוגעים באותן הגרלות ונותנים אותו טופס.</p>
   <p class="tplNote"><b>ההופעות:</b> "פגעה X מ־Y" = בכמה מתוך 1,000 ההגרלות האחרונות 3 הקלפים של השבלונה יצאו בהגרלה הבאה (בכל צורה), ומתחת – 3 ההגרלות האחרונות שבהן פגעה והקלפים שיצאו (עלה לב יהלום תלתן). הקלפים בטופס מונחים בצורות שבהן יצאו הכי הרבה.</p>
   ${A.html}
   <h3 class="ovH">🤖 מה ה־AI מצא · ${P.length} טפסים</h3>
@@ -3459,6 +3463,8 @@ document.getElementById("itzPickPage").addEventListener("click",e=>{if(e.target.
 
 // ---- "עדכונים": the floating button with every new feature – what it is, where it is, how it works and how it updates ----
 const UPD=[
+ {id:"skgv",date:"13/12/2026",img:"",title:"🥇 שבלונות מדלגות זהב – גם במראה והפוך",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🥇 שבלונות מדלגות זהב.",
+  what:"כל ציור מופיע עכשיו גם במראה (מצד ימין, לא רק משמאל) וגם הפוך (מתחיל מההגרלה הישנה ולא מהאחרונה), בכל המקומות האפשריים, עם ההופעות של כל אחד.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"skg",date:"11/12/2026",img:"",title:"🥇 שבלונות מדלגות זהב + 🤖 מה ה־AI מצא",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🥇 שבלונות מדלגות זהב. גם ב\"בדיקת טפסים\" וב\"🏆 בדיקת זכיות\".",
   what:"4 הציורים החדשים של איציק, כל אחד בכל המקומות האפשריים – 9 טפסים, עם ההופעות של כל אחד (כמה פגע ב־1,000 ההגרלות האחרונות ו־4 הפגיעות האחרונות). מתחת: 6 תבניות שה־AI מצא מכל 16 המקומות של 4 ההגרלות האחרונות, אלה שחזרו הכי הרבה בכל ההיסטוריה.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"rk",date:"07/12/2026",img:"",title:"🏅 דירוג שבלונות",where:"תפריט ⋮ ← 🏅 דירוג שבלונות.",
@@ -3515,7 +3521,7 @@ function openUpd(on){const el=document.getElementById("updPage");el.hidden=!on;f
    <p><b>איפה:</b> ${u.where}</p><p><b>מה זה עושה:</b> ${u.what}</p><p><b>איך מתעדכן:</b> ${u.how}</p>
    ${UPD_GO[u.id]?`<button type="button" class="btn pri updGo" data-g="${u.id}">פתח</button>`:""}</article>`).join("")}</div>`;
   el.scrollTop=0;try{localStorage.setItem("chance-upd",JSON.stringify(UPD.map(u=>u.id)));}catch(e){}updBadge();}
-const UPD_GO={skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
+const UPD_GO={skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
 function goItz(t){itzOpen=true;itzTab=t;renderItz();const b=document.getElementById("itzBtn");if(b)setTimeout(()=>b.scrollIntoView({block:"start"}),50);}
 document.getElementById("updBtn").addEventListener("click",()=>openUpd(true));
 document.getElementById("updPage").addEventListener("click",e=>{if(e.target.closest("#updClose")){openUpd(false);return;}const g=e.target.closest(".updGo");if(g){openUpd(false);UPD_GO[g.dataset.g]();}});
