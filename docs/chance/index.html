@@ -1363,7 +1363,7 @@ async function refreshDraws(){
   }catch(e){}
 }
 // ---- page version: reload once when a newer version of the site is published ----
-const BUILD="e318fdd11b";
+const BUILD="1b0ce766a9";
 async function checkVersion(){
   try{
     const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;
@@ -3417,11 +3417,15 @@ document.getElementById("tkPage").addEventListener("click",e=>{if(e.target.close
 window.addEventListener("hashchange",()=>openTk(location.hash==="#trk"));// ---- "🏅 דירוג שבלונות": every button ranked by how many exact Chance 3 wins it had in the last N draws; a tap opens its draws ----
 var rkN=100,rkOpen=null,_rkSt={},_rkTok=0;
 function rkSrc(){return [...FITZ.map(([k,t])=>({m:"itz",sub:k,name:t})),...FMETH.filter(([m])=>m!=="itz").map(([m,t])=>({m,sub:"",name:t}))];}
-function rkState(){const AA=allDraws(),ck=AA[0].n+":"+AA.length+":"+rkN;let st=_rkSt[rkN];if(!st||st.ck!==ck)st=_rkSt[rkN]={ck,i:0,rows:rkSrc().map(x=>({...x,hits:[]}))};return st;}
+function rkState(){const AA=allDraws(),ck=AA[0].n+":"+AA.length+":"+rkN;let st=_rkSt[rkN];if(!st||st.ck!==ck)st=_rkSt[rkN]={ck,i:0,rows:rkSrc().map(x=>({...x,hits:[]})),lv:[0,1,2,3,4,5].map(()=>({n:0,h:0})),per:[]};return st;}
 function rkStep(tok){if(tok!==_rkTok)return;const el=document.getElementById("rkPage");if(!el||el.hidden)return;const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),t0=performance.now();
   while(st.i<N&&performance.now()-t0<120){const i=st.i,d=AA[i],it={skip:i+1,n:d.n,d};
+    const V=new Map();let tot=0;
     st.rows.forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(i+1,r.m).map(x=>x.t);}catch(e){}
-      const w=T.filter(t=>{const ks=SK.filter(k=>t[k]);return ks.length>=3&&ks.every(k=>d[k]===t[k]);});if(w.length)r.hits.push({i,d,w});});st.i++;}
+      const w=T.filter(t=>{const ks=SK.filter(k=>t[k]);return ks.length>=3&&ks.every(k=>d[k]===t[k]);});if(w.length){r.hits.push({i,d,w});tot++;}
+      if(r.sub!=="arm"){const seen=new Set();T.forEach(t=>{if(SK.filter(k=>t[k]).length!==3)return;const key=SK.map(k=>t[k]||"-").join(" ");if(seen.has(key))return;seen.add(key);V.set(key,(V.get(key)||0)+1);});}});
+    V.forEach((c,key)=>{const L=Math.min(c,5);const hit=key.split(" ").every((v,j)=>v==="-"||d[SK[j]]===v);st.lv[L].n++;if(hit)st.lv[L].h++;});
+    st.per[i]=tot;st.i++;}
   const sy=el.scrollTop;el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;el.scrollTop=sy;if(st.i<N)setTimeout(()=>rkStep(tok),0);}
 // ---- "🚀 ארמגדון": the 4 buttons at the top of the ranking; every ticket for the next draw that at least 2 of them give exactly (same cards in the same suits) ----
 const ARM_ICO='<svg class="armI" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c3.6 2.6 5.4 6.4 5.4 11v4.2H6.6v-4.2c0-4.6 1.8-8.4 5.4-11z" fill="#facc15" stroke="#111" stroke-width="1.2"/><path d="M7 9.5h10M6.7 13h10.6" stroke="#111" stroke-width="2"/><circle cx="12" cy="7" r="1.6" fill="#111"/><path d="M6.6 13.5L3 17.5v3l3.6-2.2zM17.4 13.5l3.6 4v3l-3.6-2.2z" fill="#111"/><path d="M9.5 16.7h5l-1 4.8h-3z" fill="#f59e0b" stroke="#111" stroke-width="1"/></svg>';
@@ -3476,6 +3480,31 @@ function zmxHtml(it){const d=it.d,sn=k=>SUITS.find(x=>x[0]===k),P=zmxPlan(it.ski
     <div class="fTbl"><table dir="ltr">${head}${res}${rows}</table></div>`;}).join("");
   return `${d?`<div class="fSum">${wins?`<b class="fOk">${wins} טפסים תפסו ✓</b>`:"אף טופס לא תפס בהגרלה הזו."} עיגול = קלף נכון בצורה הנכונה.</div>`:""}
   <p class="tplNote">2 הזוגות הכי חזקים של השיטה (אותם זוגות של "זוגות השיטה" – מה שחזר הכי הרבה ב־5 ההגרלות האחרונות), וכל אחד מושלם עם כל הקלפים האפשריים: למשל זוג <bdi dir="ltr">8-8</bdi> נותן <bdi dir="ltr">8-8-7, 8-8-8, 8-8-9 … 8-8-A</bdi>.</p>${secs}`;}
+var rkView="list",rkTime=null;
+function rkTimeHtml(st,N){const AA=allDraws(),G=new Map();
+  const snp=x=>{const [h,m]=String(x||"?").split(":");if(m==null)return "?";const mm=+m;return h.padStart(2,"0")+":"+(mm<15?"00":mm<45?"30":"00");};
+  for(let i=0;i<N;i++){const d=AA[i],t=snp(d.time);if(!G.has(t))G.set(t,{t,n:0,hits:0,dr:0,list:[]});const g=G.get(t);g.n++;}
+  const byI=new Map();st.rows.forEach(r=>r.hits.forEach(h=>{if(!byI.has(h.i))byI.set(h.i,[]);byI.get(h.i).push({name:r.name,c:h.w.length});}));
+  byI.forEach((L,i)=>{const d=AA[i],g=G.get(snp(d.time));g.hits+=L.length;g.dr++;g.list.push({i,d,L});});
+  const T=[...G.values()].sort((a,b)=>b.hits/b.n-a.hits/a.n||b.hits-a.hits);const sn=k=>SUITS.find(x=>x[0]===k);
+  return `<p class="tplNote">בכמה שבלונות היה צ'אנס 3 בכל שעת הגרלה, ב־${N} ההגרלות האחרונות. מסודר לפי הממוצע להגרלה (יש שעות עם יותר הגרלות מאחרות). לחיצה על שעה פותחת את ההגרלות שלה: איזה שבלונות תפסו וכמה טפסים כל אחת.</p>
+  <div class="rkList">${T.map((g,j)=>{const op=rkTime===g.t;return `<div class="rkR${op?" on":""}"><button type="button" class="rkB rkT" data-t="${g.t}"><b class="rkP">${j+1}</b><span>🕘 <bdi dir="ltr">${g.t}</bdi><small> · ${g.n} הגרלות · ${(g.hits/g.n).toFixed(2)} להגרלה</small></span><b class="rkC">${g.hits}</b><small>תפיסות</small><i>${op?"▴":"▾"}</i></button>${op?(g.list.length?`<div class="fTbl"><table dir="ltr"><tr><th>הגרלה</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>${g.list.sort((a,b)=>a.i-b.i).map(x=>`<tr><td class="srcD"><b>${x.d.n}</b><br><small>${(x.d.date||"").split("-").reverse().slice(0,2).join("/")}</small></td>${SK.map(k=>`<td class="${sn(k)[3]?"r":""}">${x.d[k]}</td>`).join("")}</tr><tr class="tgWhy"><td colspan="5">✓ ${x.L.length} שבלונות: ${x.L.map(z=>`${z.name}${z.c>1?` (${z.c} טפסים)`:""}`).join(" · ")}</td></tr>`).join("")}</table></div>`:`<p class="tplNote">אף שבלונה לא תפסה בשעה הזו.</p>`):""}</div>`;}).join("")}</div>`;}
+var _cmp={};
+function rkCmpHtml(st,N){const AA=allDraws(),ck=AA[0].n+":"+AA.length;let C=_cmp[ck];
+  if(!C){const it={skip:0,n:AA[0].n+1,d:null},V=new Map();
+    rkSrc().filter(r=>r.sub!=="arm").forEach(r=>{let T=[];try{T=r.m==="itz"?fTix(it,"itz",r.sub):formTickets(0,r.m).map(x=>x.t);}catch(e){}
+      const seen=new Set();T.forEach(t=>{if(SK.filter(k=>t[k]).length!==3)return;const key=SK.map(k=>t[k]||"-").join(" ");if(seen.has(key))return;seen.add(key);if(!V.has(key))V.set(key,{t,src:[]});V.get(key).src.push(r.name);});});
+    C=_cmp={[ck]:[...V.values()].filter(x=>x.src.length>=2).sort((a,b)=>b.src.length-a.src.length)}[ck];_cmp={[ck]:C};}
+  const lv=st.lv,pc=(h,n)=>n?(100*h/n).toFixed(2)+"%":"—",LN=["","1 שבלונה","2 שבלונות","3 שבלונות","4 שבלונות","5 ומעלה"];
+  // hot draws: after a draw where 3+ templates caught, how many caught in the next one
+  const P=st.per;let a=0,an=0,b=0,bn=0;for(let i=0;i+1<N;i++){if(P[i]==null||P[i+1]==null)continue;if(P[i+1]>=3){a+=P[i];an++;}b+=P[i];bn++;}
+  const nx=nextSlot(),sn=k=>SUITS.find(x=>x[0]===k);
+  const head=`<tr><th>כמה נתנו</th>${SUITS.map(([k,sym,name,red])=>`<th>${name}<br><span class="${red?"r":""}">${sym}</span></th>`).join("")}</tr>`;
+  return `<p class="tplNote">🧭 <b>המצפן:</b> לכל הגרלה אחורה המערכת ספרה כמה שבלונות נתנו כל צירוף צ'אנס 3, ובדקה אם צירוף שהרבה שבלונות נותנות יחד פוגע יותר. באקראי צירוף פוגע ב־0.20%.</p>
+  ${(()=>{const best=[1,2,3,4,5].filter(L=>lv[L].n>=300).sort((x,y)=>lv[y].h/lv[y].n-lv[x].h/lv[x].n)[0];return best?`<p class="tplNote"><b>בנתונים:</b> הכי טוב היה צירוף שנתנו ${LN[best]} – ${pc(lv[best].h,lv[best].n)}, מול 0.20% באקראי. ההבדלים קטנים ומבוססים על מעט פגיעות, אז זה סימן חלש.</p>`:"";})()}<div class="fTbl"><table><tr><th>צירוף שנתנו</th><th>צירופים</th><th>פגעו</th><th>אחוז</th></tr>${[1,2,3,4,5].map(L=>`<tr><td>${LN[L]}</td><td>${lv[L].n}</td><td>${lv[L].h}</td><td><b>${pc(lv[L].h,lv[L].n)}</b></td></tr>`).join("")}</table></div>
+  <p class="tplNote">ב־${N} ההגרלות: ממוצע ${bn?(b/bn).toFixed(2):"—"} שבלונות תופסות בהגרלה. אחרי הגרלה שבה 3 שבלונות ומעלה תפסו, בהגרלה שאחריה תפסו בממוצע ${an?(a/an).toFixed(2):"—"} (${an} מקרים)${an&&bn?(a/an>1.3*(b/bn)?" – יותר מהממוצע, כלומר אחרי הגרלה חמה הבאה נטתה להיות חמה.":" – לא יותר מהממוצע, כלומר הגרלה חמה לא מנבאת שגם הבאה תהיה חמה."):""} ההגרלה האחרונה (${AA[0].n}): <b>${P[0]??"—"}</b> שבלונות תפסו.</p>
+  <h3 class="ovH">🧭 להגרלה <bdi dir="ltr">${AA[0].n+1}</bdi>${nx?` · <bdi dir="ltr">${nx.time}</bdi>`:""}: צירופים שכמה שבלונות נותנות יחד</h3>
+  ${C.length?`<div class="fTbl"><table dir="ltr">${head}${C.slice(0,30).map(x=>`<tr><td class="fl"><b>×${x.src.length}</b><small>${x.src.join("<br>")}</small></td>${SK.map(k=>x.t[k]?cardTd(x.t[k],k,0,{}):`<td class="fe">—</td>`).join("")}</tr>`).join("")}</table></div>${C.length>30?`<p class="tplNote">ועוד ${C.length-30} צירופים ש־2 שבלונות נותנות.</p>`:""}`:`<p class="tplNote">אין צירוף ש־2 שבלונות נותנות יחד.</p>`}`;}
 function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),sn=k=>SUITS.find(x=>x[0]===k);
   const chip=v=>`<span class="cc" style="background:${CARD_COL[v]};color:${CARD_INK[v]||"#fff"}">${v}</span>`;
   const dt=x=>{const v=(x.date||dateOfN(x.n)||"").split("-").reverse().slice(0,2).join("/");return v;};
@@ -3485,12 +3514,15 @@ function rkHtml(){const st=rkState(),AA=allDraws(),N=Math.min(rkN,AA.length-5),s
   return `<div class="fHead"><button type="button" class="fBack" id="rkClose" aria-label="חזרה לאתר">→ חזרה</button><h2>דירוג שבלונות</h2></div>
   <div class="itzTabs cdTabs">${[50,100,200].map(n=>`<button type="button" class="cdN rkN${rkN===n?" on":""}" data-n="${n}">${n} הגרלות</button>`).join("")}</div>
   <p class="tplNote">כל הכפתורים באתר, מהכי הרבה פגיעות להכי מעט, ב־${N} ההגרלות האחרונות. פגיעה = טופס שכל הקלפים שלו יצאו בדיוק בצורות שלו (צ'אנס 3). לחיצה על שורה פותחת את ההגרלות שבהן היא פגעה, מהחדשה לישנה.${st.i<N?` <b>בודק… ${st.i} מתוך ${N}</b>`:""}</p>
-  ${st.i>=N?(()=>{try{const T=R.filter(r=>r.sub!=="arm");armSave(T);return armHtml(T.slice(0,4));}catch(e){return "";}})():`<p class="tplNote">${ARM_ICO} ארמגדון ייבנה כשהדירוג יסתיים…</p>`}
-  <div class="rkList">${R.map((r,j)=>{const id=r.m+"|"+r.sub,op=rkOpen===id;return `<div class="rkR${op?" on":""}"><button type="button" class="rkB" data-id="${id}"><b class="rkP">${j+1}</b><span>${r.name}</span><b class="rkC">${r.hits.length}</b><small>פעמים</small><i>${op?"▴":"▾"}</i></button>${op?(r.hits.length?list(r):`<p class="tplNote">לא פגעה ב־${N} ההגרלות.</p>`):""}</div>`;}).join("")}</div>`;}
+  <div class="itzTabs cdTabs">${[["list","📋 דירוג"],["time","🕘 לפי שעות"],["cmp","🧭 מצפן"]].map(([v,t])=>`<button type="button" class="cdN rkV${rkView===v?" on":""}" data-v="${v}">${t}</button>`).join("")}</div>
+  ${rkView==="time"?(st.i>=N?rkTimeHtml(st,N):`<p class="tplNote">בודק… ${st.i} מתוך ${N}</p>`):rkView==="cmp"?(st.i>=N?rkCmpHtml(st,N):`<p class="tplNote">בודק… ${st.i} מתוך ${N}</p>`):`  ${st.i>=N?(()=>{try{const T=R.filter(r=>r.sub!=="arm");armSave(T);return armHtml(T.slice(0,4));}catch(e){return "";}})():`<p class="tplNote">${ARM_ICO} ארמגדון ייבנה כשהדירוג יסתיים…</p>`}
+  <div class="rkList">${R.map((r,j)=>{const id=r.m+"|"+r.sub,op=rkOpen===id;return `<div class="rkR${op?" on":""}"><button type="button" class="rkB" data-id="${id}"><b class="rkP">${j+1}</b><span>${r.name}</span><b class="rkC">${r.hits.length}</b><small>פעמים</small><i>${op?"▴":"▾"}</i></button>${op?(r.hits.length?list(r):`<p class="tplNote">לא פגעה ב־${N} ההגרלות.</p>`):""}</div>`;}).join("")}</div>`}`;}
 function openRk(on){const el=document.getElementById("rkPage");el.hidden=!on;fOpenSync();if(!on)return;el.scrollTop=0;
   if(!HIST||!HDATES){el.innerHTML='<p class="tplNote" style="padding:16px">טוען את כל ההיסטוריה…</p>';Promise.all([loadHist(),loadHDates()]).then(()=>openRk(true));return;}rkStep(++_rkTok);}
 document.getElementById("rkPage").addEventListener("click",e=>{if(e.target.closest("#rkClose")){openRk(false);return;}
   const n=e.target.closest(".rkN");if(n){rkN=+n.dataset.n;rkOpen=null;rkStep(++_rkTok);return;}
+  const v=e.target.closest(".rkV");if(v){rkView=v.dataset.v;const el=document.getElementById("rkPage");el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;return;}
+  const tt=e.target.closest(".rkT");if(tt){rkTime=rkTime===tt.dataset.t?null:tt.dataset.t;const el=document.getElementById("rkPage");el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;const x=el.querySelector(`.rkT[data-t="${tt.dataset.t}"]`);if(x)x.scrollIntoView({block:"start"});return;}
   const b=e.target.closest(".rkB");if(b){rkOpen=rkOpen===b.dataset.id?null:b.dataset.id;const el=document.getElementById("rkPage");el.innerHTML=`<div class="fWrap">${rkHtml()}</div>`;const x=el.querySelector(`.rkB[data-id="${b.dataset.id}"]`);if(x)x.scrollIntoView({block:"start"});}});
 
 // ---- "🔔 קבלת התראות": one button that turns on (and keeps on) the phone notifications: a new draw, and similar moments ----
@@ -3542,6 +3574,8 @@ document.getElementById("itzPickPage").addEventListener("click",e=>{if(e.target.
 
 // ---- "עדכונים": the floating button with every new feature – what it is, where it is, how it works and how it updates ----
 const UPD=[
+ {id:"rkt",date:"15/12/2026",img:"",title:"🕘 דירוג לפי שעות + 🧭 מצפן",where:"תפריט ⋮ ← 🏅 דירוג שבלונות ← הכפתורים 🕘 לפי שעות ו־🧭 מצפן.",
+  what:"🕘 לפי שעות: באיזו שעת הגרלה השבלונות תפסו הכי הרבה, ולחיצה על שעה מראה כל הגרלה – איזה שבלונות תפסו וכמה טפסים. 🧭 מצפן: המערכת בודקת אחורה אם צירוף שכמה שבלונות נותנות יחד פוגע יותר, ומראה להגרלה הבאה את הצירופים שהכי הרבה שבלונות נותנות.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"zmx",date:"14/12/2026",img:"",title:"🧩 זוגות משלימים אקסטרה",where:"התבניות של איציק ← 📂 בחירת תבנית ← 🧩 זוגות משלימים אקסטרה. גם ב\"בדיקת טפסים\" וב\"🏆 בדיקת זכיות\".",
   what:"2 הזוגות הכי חזקים של השיטה, כל אחד בצורות שבהן יצא הכי הרבה, ומושלם עם כל הקלפים 7 עד A בכל אחת מ־2 הצורות האחרות – 16 טפסים לכל זוג, 32 בסך הכול.",how:"מחושב מחדש אחרי כל הגרלה."},
  {id:"arm3",date:"13/12/2026",img:"",title:"🚀 ארמגדון – רק ×3 ומעלה",where:"תפריט ⋮ ← 🚀 ארמגדון, ובדיקת טפסים ← 🚀 ארמגדון.",what:"נשארו רק צירופים ש־3 או 4 מה־4 הראשונות בדירוג נותנות בדיוק. ×2 הוסר.",how:"מחושב מחדש אחרי כל הגרלה."},
@@ -3606,7 +3640,7 @@ function openUpd(on){const el=document.getElementById("updPage");el.hidden=!on;f
    <p><b>איפה:</b> ${u.where}</p><p><b>מה זה עושה:</b> ${u.what}</p><p><b>איך מתעדכן:</b> ${u.how}</p>
    ${UPD_GO[u.id]?`<button type="button" class="btn pri updGo" data-g="${u.id}">פתח</button>`:""}</article>`).join("")}</div>`;
   el.scrollTop=0;try{localStorage.setItem("chance-upd",JSON.stringify(UPD.map(u=>u.id)));}catch(e){}updBadge();}
-const UPD_GO={zmx:()=>goItz("zmx"),arm3:()=>openRk(true),armf:()=>openForms(true),arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
+const UPD_GO={rkt:()=>openRk(true),zmx:()=>goItz("zmx"),arm3:()=>openRk(true),armf:()=>openForms(true),arm:()=>openRk(true),skgv:()=>goItz("skg"),skg:()=>goItz("skg"),rk:()=>openRk(true),dia:()=>goItz("sim"),sim:()=>goItz("sim"),src:()=>openForms(true),pick:()=>{goItz(itzTab);setTimeout(()=>openItzPick(true),300);},tg:()=>goItz("tg"),xtop:()=>goItz("xtop"),xtra:()=>goItz("top"),str:()=>goItz("str"),pow:()=>goItz("pow"),gold:()=>goItz("gold"),h5:()=>goItz("top"),wins:()=>openWn(true),hitsfix:()=>openForms(true)};
 function goItz(t){itzOpen=true;itzTab=t;renderItz();const b=document.getElementById("itzBtn");if(b)setTimeout(()=>b.scrollIntoView({block:"start"}),50);}
 document.getElementById("updBtn").addEventListener("click",()=>openUpd(true));
 document.getElementById("updPage").addEventListener("click",e=>{if(e.target.closest("#updClose")){openUpd(false);return;}const g=e.target.closest(".updGo");if(g){openUpd(false);UPD_GO[g.dataset.g]();}});
