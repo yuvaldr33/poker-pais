@@ -53,6 +53,20 @@ def from_myloto():
                 r[SUITW[name.strip()]] = v.strip()
         if valid(r):
             rows[n] = r
+    if not rows:  # the page's markup changed (17/12/2026): read the plain text instead
+        txt = re.sub(r"<[^>]+>", " ", h)
+        txt = re.sub(r"&nbsp;|&#160;", " ", txt)
+        txt = re.sub(r"\s+", " ", txt)
+        for m in re.finditer(r"תוצאות הגרלה:\s*(\d+)\s*מתאריך\s*(\d\d)/(\d\d)/(\d{4})\s*\|\s*(\d\d:\d\d)(.{0,400}?)(?=תוצאות הגרלה|$)", txt, re.S):
+            n, d, mo, y, t, body = int(m[1]), m[2], m[3], m[4], m[5], m[6]
+            r = dict(n=n, date=f"{y}-{mo}-{d}", time=t)
+            for name, v in re.findall(r"(פיק|עלה|לב|יהלום|תלתן)\s*:\s*(10|[7-9JQKA])(?![0-9])", body):
+                if SUITW[name] not in r:
+                    r[SUITW[name]] = v
+            if valid(r) and n not in rows:
+                rows[n] = r
+    if not rows:
+        print("myloto: לא זוהו תוצאות; 'תוצאות הגרלה' בעמוד:", "תוצאות הגרלה" in h, "אורך:", len(h))
     out = sorted(rows.values(), key=lambda r: -r["n"])
     print("myloto:", ", ".join(str(r["n"]) for r in out) or "לא נמצאו תוצאות")
     return out
