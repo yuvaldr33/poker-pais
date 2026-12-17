@@ -57,7 +57,7 @@ def from_myloto():
         txt = re.sub(r"<[^>]+>", " ", h)
         txt = re.sub(r"&nbsp;|&#160;", " ", txt)
         txt = re.sub(r"\s+", " ", txt)
-        for m in re.finditer(r"תוצאות הגרלה:\s*(\d+)\s*מתאריך\s*(\d\d)/(\d\d)/(\d{4})\s*\|\s*(\d\d:\d\d)(.{0,400}?)(?=תוצאות הגרלה|$)", txt, re.S):
+        for m in re.finditer(r"תוצאות הגרלה:\s*(\d+)\s*מתאריך\s*(\d\d)/(\d\d)/(\d{4})\s*\|\s*(\d\d:\d\d)(.{0,1500}?)(?=תוצאות הגרלה:\s*\d|$)", txt, re.S):
             n, d, mo, y, t, body = int(m[1]), m[2], m[3], m[4], m[5], m[6]
             r = dict(n=n, date=f"{y}-{mo}-{d}", time=t)
             for name, v in re.findall(r"(פיק|עלה|לב|יהלום|תלתן)\s*:\s*(10|[7-9JQKA])(?![0-9])", body):
